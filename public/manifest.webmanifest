@@ -1,0 +1,18 @@
+{
+  "name": "Hội chẩn lâm sàng",
+  "short_name": "Hội chẩn",
+  "description": "App đi buồng hội chẩn — đọc phiếu Zalo, xếp lộ trình, ghi kết quả nhanh.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

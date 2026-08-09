@@ -1,0 +1,338 @@
+HƯỚNG DẪN KẾT NỐI SUPABASE — LƯU DANH SÁCH BỆNH NHÂN
+====================================================
+
+Hiện tại app lưu danh sách BN trong localStorage (chỉ trên từng máy).
+Supabase giúp: nhiều bác sĩ / nhiều thiết bị dùng chung một danh sách,
+không mất dữ liệu khi xóa cache trình duyệt.
+
+File này hướng dẫn từng bước. Chưa cần sửa code ngay — làm theo mục 1→5
+trước, rồi mới nhờ AI / dev gắn code (mục 6).
+
+
+────────────────────────────────────────────────────
+0. CHỌN CÁCH DÙNG (QUAN TRỌNG)
+────────────────────────────────────────────────────
+
+Có 2 mô hình phổ biến:
+
+  A) MỘT KHOA / MỘT BUỔI — DANH SÁCH CHUNG
+     Tất cả máy cùng thấy một danh sách BN (phù hợp hội chẩn đội).
+     → Dùng bảng `patients` + (tuỳ chọn) bảng `sessions` theo ngày.
+     → Cần đăng nhập đơn giản hoặc mã buổi để tránh người ngoài xem.
+
+  B) MỖI BÁC SĨ MỘT DANH SÁCH RIÊNG
+     Mỗi tài khoản chỉ thấy BN của mình.
+     → Bắt buộc Auth (email/password hoặc magic link).
+     → Mỗi dòng BN gắn `user_id`.
+
+Khuyến nghị bắt đầu:  A + đăng nhập email nội bộ khoa
+(vài tài khoản bác sĩ Tim mạch).
+
+
+Lưu ý pháp lý / bảo mật bệnh viện:
+  • Phiếu / kết luận hội chẩn là dữ liệu nhạy cảm.
+  • Bật Row Level Security (RLS) — không để bảng “public đọc hết”.
+  • Không lưu ảnh phiếu dạng base64 khổng lồ trong DB; dùng Supabase Storage
+    hoặc không lưu ảnh lên cloud (chỉ lưu chữ đã OCR + form).
+  • Nên dùng project Supabase riêng của khoa / bệnh viện, không dùng chung
+    với app khác.
+
+
+────────────────────────────────────────────────────
+1. TẠO PROJECT SUPABASE
+────────────────────────────────────────────────────
+
+1. Vào https://supabase.com → Sign in → New project
+2. Đặt tên (vd: hoi-chan-tim-mach), chọn region gần VN nếu có
+   (Singapore thường ổn).
+3. Đặt Database password — LƯU LẠI (chỉ hiện một lần).
+4. Đợi project Ready (~1–2 phút).
+
+Lấy khóa (Settings → API):
+  • Project URL          →  NEXT_PUBLIC_SUPABASE_URL
+  • anon public key      →  NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  (service_role key: CHỈ dùng trên server, KHÔNG đưa vào trình duyệt /
+   Vercel public env.)
+
+
+────────────────────────────────────────────────────
+2. TẠO BẢNG TRONG SQL EDITOR
+────────────────────────────────────────────────────
+
+Vào SQL Editor → New query → dán toàn bộ đoạn dưới → Run.
+
+-- Buổi hội chẩn (tuỳ chọn nhưng nên có: mỗi ngày / mỗi đợt một session)
+create table if not exists public.sessions (
+  id uuid primary key default gen_random_uuid(),
+  title text not null default 'Buổi hội chẩn',
+  session_date date not null default (timezone('Asia/Ho_Chi_Minh', now()))::date,
+  created_at timestamptz not null default now(),
+  created_by uuid references auth.users(id)
+);
+
+-- Danh sách bệnh nhân (khớp field trong app)
+create table if not exists public.patients (
+  id text primary key,                    -- giữ id phía app (string)
+  session_id uuid references public.sessions(id) on delete cascade,
+
+  -- Hành chính / phiếu
+  name text not null default '(Chưa có tên)',
+  age int not null default 0,
+  gender text not null default '',
+  department text not null default '',
+  room text not null default '',
+  room_number text not null default '',
+  building text not null default '',
+  floor int not null default 0,
+  bed text not null default '',
+  diagnosis text not null default '',
+  reason text not null default '',
+  request_doctor text not null default '',
+  sender text not null default '',
+  code text not null default '',
+  handwriting text not null default '',
+  filename text not null default '',
+
+  -- Trạng thái đi buồng
+  status text not null default 'pending'
+    check (status in ('pending','doing','done','defer')),
+  priority boolean not null default false,
+  review boolean not null default false,
+  missing text[] not null default '{}',
+
+  -- Sinh hiệu + 5 mục hội chẩn
+  bp text not null default '',
+  hr text not null default '',
+  spo2 text not null default '',
+  clinical text not null default '',
+  paraclinical text not null default '',
+  emr text not null default '',
+  conclusion text not null default '',
+  plan text not null default '',
+  note text not null default '',
+  done_at timestamptz,
+
+  -- Ảnh: chỉ lưu đường dẫn Storage (không lưu base64)
+  photo_path text not null default '',
+
+  -- Ai sở hữu / sửa gần nhất
+  owner_id uuid references auth.users(id),
+  updated_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists patients_session_idx on public.patients (session_id);
+create index if not exists patients_status_idx on public.patients (status);
+create index if not exists patients_owner_idx on public.patients (owner_id);
+
+-- Tự cập nhật updated_at
+create or replace function public.set_updated_at()
+returns trigger as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists patients_updated_at on public.patients;
+create trigger patients_updated_at
+  before update on public.patients
+  for each row execute function public.set_updated_at();
+
+
+────────────────────────────────────────────────────
+3. BẢO MẬT — ROW LEVEL SECURITY (RLS)
+────────────────────────────────────────────────────
+
+Chạy tiếp trong SQL Editor (mô hình A: mọi user đã đăng nhập đều xem/sửa
+danh sách chung trong khoa):
+
+alter table public.sessions enable row level security;
+alter table public.patients enable row level security;
+
+-- Chỉ user đã login mới đọc/ghi
+create policy "sessions_auth_all"
+  on public.sessions for all
+  to authenticated
+  using (true) with check (true);
+
+create policy "patients_auth_all"
+  on public.patients for all
+  to authenticated
+  using (true) with check (true);
+
+-- Nếu chọn mô hình B (mỗi bác sĩ riêng), XÓA policy trên và dùng:
+--
+-- create policy "patients_own"
+--   on public.patients for all to authenticated
+--   using (owner_id = auth.uid())
+--   with check (owner_id = auth.uid());
+
+
+────────────────────────────────────────────────────
+4. (TUỲ CHỌN) LƯU ẢNH PHIẾU TRÊN STORAGE
+────────────────────────────────────────────────────
+
+Dashboard → Storage → New bucket:
+  Tên: phieu
+  Public: TẮT (private)
+  File size limit: ~2 MB
+
+Policy mẫu (user đăng nhập được up / xem file của mình):
+
+-- Cho phép authenticated upload vào bucket phieu
+create policy "phieu_upload"
+  on storage.objects for insert to authenticated
+  with check (bucket_id = 'phieu');
+
+create policy "phieu_read"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'phieu');
+
+create policy "phieu_delete"
+  on storage.objects for delete to authenticated
+  using (bucket_id = 'phieu');
+
+Trong app: sau OCR, upload file nén lên `phieu/{session_id}/{patient_id}.jpg`
+rồi ghi `photo_path` — KHÔNG ghi cột photo base64 như localStorage hiện tại.
+
+
+────────────────────────────────────────────────────
+5. BIẾN MÔI TRƯỜNG (LOCAL + VERCEL)
+────────────────────────────────────────────────────
+
+Tạo file `.env.local` ở thư mục gốc project (file này KHÔNG commit git):
+
+  NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxx.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+
+Trên Vercel → Project → Settings → Environment Variables:
+  thêm đúng 2 biến trên (Production + Preview).
+  Redeploy sau khi thêm.
+
+
+────────────────────────────────────────────────────
+6. GẮN VÀO APP NEXT.JS (KHI SẴN SÀNG CODE)
+────────────────────────────────────────────────────
+
+6.1 Cài package
+
+  npm install @supabase/supabase-js @supabase/ssr
+
+6.2 File client gợi ý
+
+  src/lib/supabase/client.ts
+  ────────────────────────────────
+  import { createBrowserClient } from '@supabase/ssr'
+
+  export function createClient() {
+    return createBrowserClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    )
+  }
+
+6.3 Luồng đồng bộ đề xuất (thay / bổ sung localStorage)
+
+  Khi mở app:
+    1. Đăng nhập (email) nếu chưa có session
+    2. Chọn / tạo session theo ngày hôm nay
+    3. SELECT * FROM patients WHERE session_id = …
+    4. Đổ vào state React (như P hiện tại)
+
+  Khi thêm / sửa / xóa BN:
+    • Vẫn cập nhật state ngay (UI mượt)
+    • Đồng thời upsert/delete lên Supabase
+    • Giữ localStorage làm cache offline (tuỳ chọn):
+        — có mạng → ưu tiên Supabase
+        — mất mạng → ghi local, lúc online sync lại
+
+  Realtime (nhiều máy cùng sửa một buổi):
+    supabase.channel('patients')
+      .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'patients',
+            filter: `session_id=eq.${sessionId}`
+          }, payload => { /* merge vào state */ })
+      .subscribe()
+
+6.4 Map field JS ↔ cột SQL
+
+  App (camelCase)     →  Cột Supabase
+  ────────────────────────────────────
+  doneAt              →  done_at
+  photo (base64)      →  photo_path (URL/path Storage)  ※ đổi cách lưu
+  missing: string[]   →  missing text[]
+  các field còn lại   →  cùng tên (snake không cần nếu giữ đúng như bảng)
+
+  Nên viết 2 hàm nhỏ: toRow(patient) / fromRow(row).
+
+6.5 Màn hình Auth tối thiểu
+
+  • Trang /login: email + password (hoặc magic link)
+  • Auth → Users: tạo sẵn tài khoản bác sĩ khoa
+  • Sau login mới vào app hội chẩn
+
+
+────────────────────────────────────────────────────
+7. KIỂM TRA TRƯỚC KHI DÙNG THẬT
+────────────────────────────────────────────────────
+
+[ ] Tạo được session + insert 1 BN từ SQL / Table Editor
+[ ] RLS: mở Table Editor bằng anon không login → KHÔNG đọc được
+[ ] Login bằng user khoa → đọc/ghi được
+[ ] 2 trình duyệt / 2 máy cùng session → thấy cùng danh sách
+[ ] Vercel đã có 2 biến env, redeploy xong
+[ ] Thử mất mạng: app không crash; có thông báo “đang ngoại tuyến”
+[ ] Không còn lưu ảnh base64 lớn lên DB
+
+
+────────────────────────────────────────────────────
+8. LỘ TRÌNH TRIỂN KHAI GỢI Ý
+────────────────────────────────────────────────────
+
+  Bước 1 (bạn làm): tạo project + chạy SQL mục 2–3 + env mục 5
+  Bước 2 (dev/AI):  cài client, màn login, load/save patients
+  Bước 3:           Realtime + session theo ngày
+  Bước 4:           Storage ảnh (nếu cần đối chiếu phiếu)
+  Bước 5:           Tắt phụ thuộc localStorage (hoặc chỉ còn cache)
+
+
+────────────────────────────────────────────────────
+9. KHI ĐÃ XONG MỤC 1–5 — NHỜ CODE TIẾP
+────────────────────────────────────────────────────
+
+ĐÃ GẮN CODE VÀO APP (login + đồng bộ danh sách).
+
+Cách dùng ngay:
+  1. Tắt xác nhận email (dev): Supabase → Authentication → Providers
+     → Email → tắt "Confirm email" (để đăng ký vào dùng luôn).
+  2. URL đặt lại mật khẩu — Authentication → URL Configuration:
+       Site URL: http://localhost:3000  (hoặc domain Vercel khi lên production)
+       Redirect URLs thêm:
+         http://localhost:3000/dat-lai-mat-khau
+         https://TEN-APP.vercel.app/dat-lai-mat-khau
+  3. Chạy:  npm run dev  → http://localhost:3000
+  4. Đăng ký / đăng nhập bằng email
+  5. Thêm BN như bình thường — trạng thái "Đã đồng bộ"
+  6. Máy khác login cùng tài khoản → cùng danh sách buổi hôm nay
+
+Vercel: thêm 2 biến NEXT_PUBLIC_SUPABASE_* rồi Redeploy.
+       Nhớ cập nhật Site URL + Redirect URLs cho domain thật.
+
+
+────────────────────────────────────────────────────
+THAM CHIẾU NHANH
+────────────────────────────────────────────────────
+
+Dashboard:     https://supabase.com/dashboard
+Docs JS:       https://supabase.com/docs/reference/javascript
+Auth:          https://supabase.com/docs/guides/auth
+RLS:           https://supabase.com/docs/guides/auth/row-level-security
+Realtime:      https://supabase.com/docs/guides/realtime
+Storage:       https://supabase.com/docs/guides/storage
+
+Cấu trúc BN trong app:  src/lib/types.ts  (interface Patient)
+Lưu local hiện tại:     src/lib/storage.ts

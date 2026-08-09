@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Hội chẩn lâm sàng — Trung tâm Tim mạch, BV Đại học Y Hà Nội</title>
+<style>
+/* ============ 100% offline: font hệ thống, icon SVG nội tuyến ============ */
+:root{
+  --teal:#0f766e; --teal-d:#115e59; --teal-l:#ccfbf1;
+  --blue:#0284c7; --blue-l:#e0f2fe;
+  --amber:#b45309; --amber-l:#fef3c7;
+  --green:#15803d; --green-l:#dcfce7;
+  --red:#b91c1c; --red-l:#fee2e2;
+  --purple:#7e22ce; --purple-l:#f3e8ff;
+  --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b;
+  --line:#e2e8f0; --line-2:#cbd5e1;
+  --r:14px; --sh:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b1220; --card:#111c2e; --text:#e8eef7; --muted:#93a4bd;
+    --line:#22314a; --line-2:#2e405e;
+    --teal-l:#0d3b37; --blue-l:#0c2d44; --amber-l:#3b2a09; --green-l:#0d2f1c; --red-l:#3a1414; --purple-l:#2c1440;
+    --blue:#38bdf8; --amber:#fbbf24; --green:#4ade80; --red:#f87171; --purple:#c084fc;
+    --sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--text);line-height:1.45;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.hide{display:none!important}
+
+/* ---------- Khung ---------- */
+#app{max-width:900px;margin:0 auto;padding-bottom:calc(76px + var(--safe-b))}
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+}
+.topbar-row{display:flex;align-items:center;gap:10px}
+.topbar h1{font-size:1.02rem;font-weight:700;letter-spacing:.2px;flex:1;line-height:1.25}
+.topbar h1 small{display:block;font-weight:500;font-size:.72rem;opacity:.85;letter-spacing:0}
+.icon-btn{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);color:#fff;flex:none;
+}
+.icon-btn:active{background:rgba(255,255,255,.3)}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:10px;overflow:hidden}
+.bar>i{display:block;height:100%;background:#4ade80;border-radius:99px;transition:width .35s ease;width:0}
+.bar-txt{display:flex;justify-content:space-between;font-size:.72rem;opacity:.92;margin-top:5px}
+
+main{padding:14px}
+section.view{display:none}
+section.view.on{display:block}
+
+/* ---------- Tab bar ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--card);border-top:1px solid var(--line);
+  padding-bottom:var(--safe-b);
+}
+.tabbar button{
+  padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:.68rem;font-weight:600;color:var(--muted);position:relative;
+}
+.tabbar button.on{color:var(--teal)}
+@media (prefers-color-scheme:dark){.tabbar button.on{color:#5eead4}}
+.tabbar .pip{
+  position:absolute;top:4px;right:calc(50% - 26px);min-width:17px;height:17px;padding:0 4px;
+  background:var(--red);color:#fff;border-radius:99px;font-size:.62rem;line-height:17px;text-align:center;font-weight:700;
+}
+@media (prefers-color-scheme:dark){.tabbar .pip{background:#dc2626;color:#fff}}
+
+/* ---------- Thành phần chung ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;box-shadow:var(--sh)}
+.stat b{display:block;font-size:1.35rem;line-height:1.15}
+.stat span{font-size:.66rem;color:var(--muted);font-weight:600}
+.stat.t b{color:var(--blue)} .stat.p b{color:var(--amber)} .stat.d b{color:var(--green)} .stat.s b{color:var(--purple)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.searchbox{position:relative;flex:1;min-width:180px}
+.searchbox svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.searchbox input{width:100%;padding:11px 12px 11px 36px;border-radius:11px;border:1px solid var(--line);background:var(--card);outline:none}
+.searchbox input:focus{border-color:var(--teal)}
+select,.inp{
+  padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--card);outline:none;max-width:100%;
+}
+select:focus,.inp:focus{border-color:var(--teal)}
+textarea.inp{width:100%;resize:vertical;min-height:70px;line-height:1.5}
+
+.btn{
+  padding:11px 15px;border-radius:11px;font-weight:700;font-size:.9rem;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--card);border:1px solid var(--line-2);color:var(--text);
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.ghost{background:transparent}
+.btn.wide{width:100%}
+.btn.lg{padding:15px;font-size:1rem}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:7px 11px;border-radius:99px;border:1px solid var(--line-2);
+  background:var(--card);font-size:.79rem;font-weight:600;color:var(--muted);
+  max-width:100%;white-space:normal;text-align:left;line-height:1.35;overflow-wrap:anywhere;
+}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.sug{background:var(--blue-l);border-color:transparent;color:var(--blue);font-weight:600;border-radius:12px}
+
+.sug-more{margin-top:7px}
+.sug-more summary{font-size:.78rem;font-weight:700;color:var(--muted);cursor:pointer;list-style:none;padding:3px 0}
+.sug-more summary::-webkit-details-marker{display:none}
+.label{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+
+/* ---------- Lộ trình ---------- */
+.group{margin-bottom:14px;overflow:hidden}
+.group-head{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;width:100%;text-align:left;
+  border-bottom:1px solid var(--line);
+}
+.group-head.zero{opacity:.55}
+.step-no{
+  width:27px;height:27px;flex:none;border-radius:9px;display:grid;place-items:center;
+  font-size:.8rem;font-weight:800;background:var(--teal);color:#fff;
+}
+.group-head .gt{flex:1;min-width:0}
+.group-head .gt b{display:block;font-size:.95rem;font-weight:700}
+.group-head .gt span{font-size:.74rem;color:var(--muted)}
+.pillcount{background:var(--amber-l);color:var(--amber);font-weight:800;font-size:.74rem;padding:3px 9px;border-radius:99px;flex:none}
+.pillcount.ok{background:var(--green-l);color:var(--green)}
+
+.prow{display:flex;gap:11px;padding:11px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left;align-items:flex-start;cursor:pointer}
+.prow:active{background:var(--bg)}
+.prow:last-child{border-bottom:none}
+.prow.done{opacity:.5}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;margin-top:6px;background:var(--line-2)}
+.dot.pending{background:var(--amber)} .dot.doing{background:var(--blue)}
+.dot.done{background:var(--green)} .dot.defer{background:var(--muted)}
+.pinfo{flex:1;min-width:0}
+.pname{font-weight:700;font-size:.97rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pname .star{color:var(--red);font-size:.8rem}
+.pmeta{font-size:.79rem;color:var(--muted);margin-top:1px}
+.pdiag{font-size:.81rem;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tick{
+  width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;
+  border:2px solid var(--line-2);color:transparent;background:var(--card);
+}
+.tick.on{background:var(--green);border-color:var(--green);color:#fff}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty b{display:block;margin:10px 0 4px;color:var(--text)}
+
+/* ---------- Sheet chi tiết ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(2,6,23,.6);z-index:80;display:none}
+.backdrop.on{display:block}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:81;max-height:94vh;
+  background:var(--bg);border-radius:20px 20px 0 0;
+  display:none;flex-direction:column;transform:translateY(100%);transition:transform .25s ease;
+}
+.sheet.on{display:flex;transform:translateY(0)}
+@media(min-width:760px){.sheet{max-width:760px;margin:0 auto;border-radius:20px;bottom:20px;left:20px;right:20px}}
+.sheet-head{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card);border-radius:20px 20px 0 0;display:flex;align-items:center;gap:10px}
+.grab{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:99px;background:var(--line-2)}
+.sheet-body{overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.sheet-foot{padding:12px 14px calc(12px + var(--safe-b));border-top:1px solid var(--line);background:var(--card);display:flex;gap:8px}
+.block{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:11px}
+.kv{display:flex;gap:10px;font-size:.88rem;padding:4px 0}
+.kv b{flex:none;width:118px;color:var(--muted);font-weight:600;font-size:.79rem;padding-top:1px}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
+.badge{font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:8px}
+.b-old{background:var(--amber-l);color:var(--amber)} .b-new{background:var(--teal-l);color:var(--teal)}
+.b-floor{background:var(--blue-l);color:var(--blue)} .b-room{background:var(--purple-l);color:var(--purple)}
+.b-dept{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+@media (prefers-color-scheme:dark){.b-new{color:#5eead4}}
+.vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vitals input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center;font-weight:700;outline:none}
+.vitals label{display:block;font-size:.66rem;color:var(--muted);font-weight:700;text-align:center;margin-bottom:4px}
+.statuses{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.statuses button{padding:9px 2px;border-radius:10px;border:1px solid var(--line-2);font-size:.75rem;font-weight:700;color:var(--muted);background:var(--card)}
+.statuses button.on[data-s=pending]{background:var(--amber);border-color:var(--amber);color:#fff}
+.statuses button.on[data-s=doing]{background:var(--blue);border-color:var(--blue);color:#fff}
+.statuses button.on[data-s=done]{background:var(--green);border-color:var(--green);color:#fff}
+.statuses button.on[data-s=defer]{background:var(--muted);border-color:var(--muted);color:#fff}
+.ta-wrap{position:relative}
+.mic{position:absolute;right:7px;bottom:7px;width:34px;height:34px;border-radius:9px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+.mic.rec{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+/* ---------- Đi buồng (toàn màn hình) ---------- */
+#walk{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column}
+#walk.on{display:flex}
+.walk-top{background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px}
+.walk-body{flex:1;overflow-y:auto;padding:14px}
+.walk-foot{padding:10px 12px calc(10px + var(--safe-b));border-top:1px solid var(--line);background:var(--card);display:grid;grid-template-columns:52px 1fr 52px;gap:8px}
+.big-room{font-size:1.6rem;font-weight:800;line-height:1.15}
+
+/* ---------- Tải ảnh phiếu ---------- */
+.dropzone{
+  padding:26px 18px;text-align:center;margin-bottom:12px;
+  border:2px dashed var(--line-2);display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.dropzone.over{border-color:var(--teal);background:var(--teal-l)}
+.dropzone.off{opacity:.55}
+.dropzone.off .btn{background:var(--line-2);border-color:var(--line-2);color:var(--muted)}
+.dropzone b{font-size:1rem}
+.dropzone span{font-size:.82rem;color:var(--muted);max-width:340px}
+.ocr-item{display:flex;gap:10px;align-items:center;padding:10px 13px;border-bottom:1px solid var(--line);font-size:.86rem}
+.ocr-item:last-child{border-bottom:none}
+.ocr-item .st{width:22px;flex:none;text-align:center}
+.review-banner{
+  background:var(--amber-l);color:var(--amber);border-radius:12px;padding:11px 13px;
+  font-size:.84rem;font-weight:600;margin-bottom:11px;
+}
+.badge-review{background:var(--amber-l);color:var(--amber);font-size:.72rem;font-weight:800;
+  padding:2px 7px;border-radius:6px}
+
+/* ---------- Form ---------- */
+.field{margin-bottom:11px}
+.field .inp,.field select{width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hint{font-size:.75rem;color:var(--muted);margin-top:4px}
+
+/* ---------- Báo cáo ---------- */
+#report-out{width:100%;min-height:260px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;line-height:1.5}
+.toast{
+  position:fixed;left:50%;bottom:calc(88px + var(--safe-b));transform:translateX(-50%) translateY(20px);
+  background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;font-size:.85rem;font-weight:600;
+  z-index:99;opacity:0;transition:all .25s;pointer-events:none;max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+img.receipt{width:100%;border-radius:10px;border:1px solid var(--line)}
+@media print{.tabbar,.topbar,.toolbar,.sheet,.backdrop,#walk{display:none!important}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-row">
+      <button class="icon-btn" id="btn-walk" title="Chế độ đi buồng">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4a1 1 0 1 0 0-.001M9 20l3-6 2 3 3 3M6 12l3-4 3 1 2 3"/></svg>
+      </button>
+      <h1>HỘI CHẨN LÂM SÀNG<small>Trung tâm Tim mạch · Bệnh viện Đại học Y Hà Nội</small></h1>
+      <button class="icon-btn" id="btn-qr" title="Mở trên điện thoại">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2M14 21h3"/></svg>
+      </button>
+    </div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="bar-txt"><span id="pbar-l">—</span><span><span id="sub">…</span> · <span id="pbar-r"></span></span></div>
+  </div>
+
+  <main>
+    <!-- ====== LỘ TRÌNH ====== -->
+    <section class="view on" id="v-route">
+      <div class="stats">
+        <div class="stat t"><b id="s-total">0</b><span>Tổng BN</span></div>
+        <div class="stat p"><b id="s-pending">0</b><span>Chưa khám</span></div>
+        <div class="stat d"><b id="s-done">0</b><span>Đã xong</span></div>
+        <div class="stat s"><b id="s-stops">0</b><span>Điểm dừng</span></div>
+      </div>
+      <div class="toolbar">
+        <div class="chips" style="flex:1">
+          <button class="chip on" id="c-hidedone">Ẩn BN đã xong</button>
+          <button class="chip" id="c-dir">Đi từ tầng thấp ↑</button>
+          <button class="chip" id="c-prio">Chỉ ca ưu tiên</button>
+        </div>
+      </div>
+      <div id="route-list"></div>
+    </section>
+
+    <!-- ====== DANH SÁCH ====== -->
+    <section class="view" id="v-list">
+      <div class="toolbar">
+        <div class="searchbox">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" placeholder="Tên BN, phòng, khoa, chẩn đoán…">
+        </div>
+      </div>
+      <div class="toolbar">
+        <select id="f-building"><option value="ALL">🏢 Tất cả tòa nhà</option><option>Nhà cũ</option><option>Nhà mới</option></select>
+        <select id="f-floor"><option value="ALL">📶 Tất cả tầng</option></select>
+        <select id="f-status">
+          <option value="ALL">📌 Tất cả trạng thái</option>
+          <option value="pending">⏳ Chưa khám</option>
+          <option value="doing">🔄 Đang khám</option>
+          <option value="done">✅ Đã xong</option>
+          <option value="defer">⏸️ Tạm hoãn</option>
+        </select>
+        <select id="f-sort">
+          <option value="route">⚡ Theo lộ trình</option>
+          <option value="pending">⏳ Chưa khám trước</option>
+          <option value="dept">🩺 Theo khoa</option>
+          <option value="name">🔤 Theo tên</option>
+          <option value="age">👴 Tuổi giảm dần</option>
+        </select>
+      </div>
+      <div class="card" id="flat-list"></div>
+    </section>
+
+    <!-- ====== THÊM BN ====== -->
+    <section class="view" id="v-add">
+      <div class="card" style="padding:14px;margin-bottom:12px">
+        <div class="label">📝 Dán chữ từ ảnh phiếu</div>
+        <div class="hint" style="margin-bottom:8px">
+          <b>iPhone / iPad / Mac:</b> mở ảnh phiếu trong Ảnh → giữ tay vào chữ →
+          <b>Chọn Tất cả</b> → <b>Sao chép</b>.<br>
+          <b>Android:</b> mở ảnh bằng Google Lens → chọn chữ → Sao chép.<br>
+          Rồi dán vào ô dưới đây — cách này chạy được ở mọi nơi, không cần máy chủ.
+        </div>
+        <textarea class="inp" id="slip-in" style="min-height:110px"
+          placeholder="Dán toàn bộ chữ trên phiếu vào đây…"></textarea>
+        <button class="btn primary wide lg" style="margin-top:9px" id="slip-run">
+          Đọc phiếu &amp; thêm bệnh nhân
+        </button>
+      </div>
+
+      <div class="card dropzone" id="drop">
+        <div style="font-size:2.4rem;line-height:1">📷</div>
+        <b>Hoặc up thẳng ảnh phiếu</b>
+        <span id="drop-note">Đang kiểm tra…</span>
+        <label class="btn primary lg" for="a-shots" style="margin-top:12px">Chọn ảnh phiếu</label>
+        <input type="file" id="a-shots" accept="image/*" multiple style="display:none">
+      </div>
+      <div id="ocr-log"></div>
+
+      <details class="card" style="padding:14px" id="manual-box">
+        <summary style="font-weight:700;font-size:.9rem;cursor:pointer">✏️ Hoặc nhập tay</summary>
+        <div style="margin-top:12px">
+        <div class="field"><input class="inp" id="a-name" placeholder="Họ tên bệnh nhân *"></div>
+        <div class="row2">
+          <div class="field"><input class="inp" id="a-room" placeholder="Buồng (VD: 330 / 5026) *" inputmode="numeric"></div>
+          <div class="field"><input class="inp" id="a-bed" placeholder="Giường (VD: H001)"></div>
+        </div>
+        <div class="hint" id="a-hint">Buồng 3 số → Nhà cũ · 4 số → Nhà mới. Tầng lấy theo chữ số đầu.</div>
+        <div class="row2" style="margin-top:11px">
+          <div class="field"><input class="inp" id="a-age" placeholder="Tuổi" inputmode="numeric"></div>
+          <div class="field"><select id="a-gender"><option value="">Giới tính</option><option>Nam</option><option>Nữ</option></select></div>
+        </div>
+        <div class="field"><input class="inp" id="a-dept" placeholder="Khoa yêu cầu" list="dl-dept"><datalist id="dl-dept"></datalist></div>
+        <div class="field"><textarea class="inp" id="a-diag" placeholder="Chẩn đoán"></textarea></div>
+        <div class="field"><textarea class="inp" id="a-reason" placeholder="Lý do mời hội chẩn"></textarea></div>
+        <div class="field"><input class="inp" id="a-doctor" placeholder="Bác sĩ mời hội chẩn"></div>
+        <div class="field">
+          <label class="btn wide ghost" for="a-photo">📷 Đính kèm ảnh phiếu khám</label>
+          <input type="file" id="a-photo" accept="image/*" style="display:none">
+          <div class="hint" id="a-photo-name"></div>
+        </div>
+        <label class="chip" style="display:inline-flex;margin-bottom:11px" id="a-prio">⚠️ Đánh dấu ca ưu tiên</label>
+        <button class="btn primary wide lg" id="a-save">Thêm vào danh sách hội chẩn</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- ====== BÁO CÁO ====== -->
+    <section class="view" id="v-report">
+      <div class="card" style="padding:14px;margin-bottom:12px">
+        <div class="label">Báo cáo buổi hội chẩn</div>
+        <div class="chips" style="margin-bottom:10px">
+          <button class="chip on" id="r-scope-done">Chỉ BN đã hội chẩn</button>
+          <button class="chip" id="r-scope-all">Tất cả BN</button>
+        </div>
+        <textarea class="inp" id="report-out" readonly></textarea>
+        <div class="row2" style="margin-top:10px">
+          <button class="btn blue" id="r-copy">📋 Sao chép</button>
+          <button class="btn" id="r-download">⬇️ Tải .txt</button>
+        </div>
+      </div>
+      <div class="card" style="padding:14px">
+        <div class="label">Dữ liệu</div>
+        <div class="row2" style="margin-bottom:9px">
+          <button class="btn" id="d-export">💾 Xuất JSON</button>
+          <label class="btn" for="d-import" style="margin:0">📂 Nhập JSON</label>
+          <input type="file" id="d-import" accept=".json,application/json" style="display:none">
+        </div>
+        <button class="btn wide" id="d-sync">🔄 Đồng bộ từ server (nếu đang chạy)</button>
+        <div style="height:9px"></div>
+        <button class="btn wide" id="d-newday" style="color:var(--amber);border-color:var(--amber)">🌅 Bắt đầu buổi hội chẩn mới (xóa kết quả, giữ BN)</button>
+        <div style="height:9px"></div>
+        <button class="btn wide" id="d-clear" style="color:var(--red);border-color:var(--red)">🗑️ Xóa toàn bộ dữ liệu</button>
+        <div class="hint" style="margin-top:10px">Dữ liệu lưu ngay trên máy/điện thoại này (offline). Nên bấm <b>Xuất JSON</b> cuối ngày để lưu trữ.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="on" data-tab="v-route">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/><path d="M9 19v-5h6v5"/></svg>
+      Lộ trình<span class="pip hide" id="pip-route">0</span>
+    </button>
+    <button data-tab="v-list">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+      Danh sách
+    </button>
+    <button data-tab="v-add">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Thêm BN
+    </button>
+    <button data-tab="v-report">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+      Báo cáo
+    </button>
+  </nav>
+</div>
+
+<!-- ====== CHẾ ĐỘ ĐI BUỒNG ====== -->
+<div id="walk">
+  <div class="walk-top">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="icon-btn" id="walk-close">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.72rem;opacity:.9;font-weight:600" id="walk-step">—</div>
+        <div class="big-room" id="walk-room">—</div>
+      </div>
+    </div>
+    <div class="bar" style="margin-top:9px"><i id="walk-bar"></i></div>
+  </div>
+  <div class="walk-body" id="walk-body"></div>
+  <div class="walk-foot">
+    <button class="btn" id="walk-prev">‹</button>
+    <button class="btn green lg" id="walk-done">✓ Xong — BN kế tiếp</button>
+    <button class="btn" id="walk-next">›</button>
+  </div>
+</div>
+
+<!-- ====== SHEET CHI TIẾT ====== -->
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-head"><div class="grab"></div>
+    <div style="flex:1;min-width:0">
+      <div style="font-weight:800;font-size:1.02rem" id="sh-name">—</div>
+      <div style="font-size:.76rem;color:var(--muted)" id="sh-sub">—</div>
+    </div>
+    <button class="icon-btn" id="sh-close" style="background:var(--bg);color:var(--muted)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="sh-body"></div>
+  <div class="sheet-foot">
+    <button class="btn" id="sh-prio" style="flex:none">⚠️</button>
+    <button class="btn green" id="sh-done" style="flex:1">✓ Hoàn thành hội chẩn</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   APP HỘI CHẨN LÂM SÀNG v2 — chạy offline hoàn toàn, 1 file duy nhất.
+   Dữ liệu lưu localStorage; tự đồng bộ nếu server.py đang chạy.
+   ========================================================================= */
+
+const KEY = 'hoichan_v2';
+// Tăng số này lên khi cần dọn sạch dữ liệu cũ trên mọi máy đã mở app.
+// GEN 3 = xoá danh sách bệnh nhân mẫu ban đầu (06/08/2026).
+const GEN = 3;
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Dữ liệu mẫu ban đầu (12 BN từ patients_data.json) ---------- */
+const SEED = [];
+
+/* ---------- Gợi ý kết luận / xử trí (tim mạch – tiền phẫu) ---------- */
+const SUG_KL = [
+ "Nguy cơ tim mạch thấp — đủ điều kiện phẫu thuật/gây mê",
+ "Nguy cơ tim mạch trung bình — mổ được, theo dõi sát trong và sau mổ",
+ "Nguy cơ tim mạch cao — cần tối ưu nội khoa trước, hội chẩn lại",
+ "Chưa đủ dữ kiện — đề nghị siêu âm tim trước khi kết luận",
+ "THA chưa kiểm soát — trì hoãn mổ phiên tới khi HA đạt đích",
+ "Rung nhĩ đáp ứng thất nhanh — cần kiểm soát tần số trước mổ",
+ "Suy tim còn bù, EF bảo tồn",
+ "Không có chống chỉ định tim mạch với phẫu thuật cấp cứu"
+];
+/* Lý do mời hội chẩn thường gặp — bấm để điền nhanh khi phiếu ghi không rõ */
+const SUG_LYDO = [
+ "Khám chuyên khoa",
+ "Xin ý kiến điều trị",
+ "Xin hướng điều trị",
+ "Xin ý kiến tim mạch trước phẫu thuật",
+ "Xin ý kiến điều trị tăng huyết áp",
+ "Xin ý kiến điều trị rung nhĩ",
+ "Xin ý kiến chỉnh chống đông"
+];
+const SUG_XT = [
+ "Tiếp tục thuốc huyết áp đang dùng, uống cả sáng ngày mổ (trừ ƯCMC/ƯCTT)",
+ "Ngừng ƯCMC/ƯCTT buổi sáng ngày phẫu thuật",
+ "Duy trì chẹn beta, không ngừng đột ngột",
+ "Ngừng kháng vitamin K 5 ngày, bắc cầu heparin TLPT thấp",
+ "Ngừng DOAC 48h trước mổ (chỉnh theo mức lọc cầu thận)",
+ "Kiểm soát tần số thất: tối ưu liều chẹn beta",
+ "Bù kali, điều chỉnh điện giải trước mổ",
+ "Đề nghị siêu âm tim qua thành ngực",
+ "Đề nghị Holter điện tim 24h",
+ "Dự phòng huyết khối tĩnh mạch sau mổ",
+ "Theo dõi ECG & troponin sau mổ 24–48h",
+ "Khám lại chuyên khoa Tim mạch sau ra viện"
+];
+
+/* ---------- State ---------- */
+let P = [];                              // danh sách BN
+let GONE = [];                           // id đã xóa — để server không tự thêm lại
+let HAS_SERVER = false;                  // có máy Mac chạy server để đọc ảnh hay không
+let UI = { tab:'v-route', hideDone:true, dirUp:true, prioOnly:false,
+           reportAll:false, openId:null, walkIdx:0 };
+
+/* ---------- Lưu / đọc ---------- */
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({ v:2, gen:GEN, savedAt:Date.now(), patients:P, gone:GONE })); }
+  catch(e){ toast('⚠️ Bộ nhớ đầy — hãy xuất JSON rồi xóa bớt ảnh'); }
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d.gen !== GEN){            // dữ liệu của đợt trước — dọn sạch một lần
+        P = []; GONE = []; save(); return;
+      }
+      GONE = Array.isArray(d.gone) ? d.gone : [];
+      if(Array.isArray(d.patients) && d.patients.length){ P = d.patients.map(norm); return; }
+    }
+  }catch(e){}
+  P = SEED.map(norm);
+  save();
+}
+/* Chuẩn hóa 1 bản ghi: bổ sung các trường hội chẩn còn thiếu */
+function norm(p){
+  const r = Object.assign({
+    id:String(Date.now())+Math.random().toString(36).slice(2,6),
+    name:'(Chưa có tên)', age:0, gender:'', department:'', room:'', room_number:'',
+    building:'', floor:0, bed:'', diagnosis:'', reason:'', request_doctor:'',
+    sender:'', code:'', handwriting:'', filename:'',
+    status:'pending', priority:false, review:false, missing:[],
+    bp:'', hr:'', spo2:'', clinical:'', paraclinical:'', emr:'',
+    conclusion:'', plan:'', note:'',
+    doneAt:null, photo:''
+  }, p);
+  if(p && p.checked === true && !p.status) r.status = 'done';
+  if(p && p.checked === true && p.status === 'pending') r.status = 'done';
+  const g = parseRoom(r.room_number || r.room);
+  if(!g.num){                       // không có chữ số nào ⇒ chưa rõ vị trí
+    r.room_number = ''; r.building = ''; r.floor = 0;
+  }else{
+    r.room_number = r.room_number || g.num;
+    r.building = r.building || g.building;
+    r.floor = Number(r.floor) || g.floor;
+  }
+  r.floor = Number(r.floor) || 0;
+  r.age = Number(r.age) || 0;
+  r.diagnosis = cutTail(r.diagnosis);      // dọn cả các bản ghi đã lưu trước đó
+  r.reason = cleanReason(r.reason);
+  // Trước đây cận lâm sàng nằm chung trong mục lâm sàng — tách ra ô riêng,
+  // để dữ liệu đã nhập từ những buổi trước không bị mất.
+  if(!r.paraclinical && r.clinical){
+    const s = splitClinical(r.clinical);
+    if(s.canLamSang){ r.clinical = s.lamSang; r.paraclinical = s.canLamSang; }
+  }
+  return r;
+}
+/* Bỏ dấu tiếng Việt, GIỮ NGUYÊN độ dài để cắt chuỗi theo vị trí tìm được */
+function deacc(s){
+  let out = '';
+  for(const ch of String(s)){
+    if(ch === 'đ'){ out += 'd'; continue; }
+    if(ch === 'Đ'){ out += 'D'; continue; }
+    const b = ch.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    out += (b.length === 1 ? b : ch);
+  }
+  return out;
+}
+
+/* Phần đuôi phiếu bị OCR nối nhầm vào chẩn đoán ("Nơi thực hiện…", "Người in…") */
+const TAIL_RE = /(noi thuc hien|yeu cau kham|kham chuyen khoa|voi benh nhan noi tru|nguoi in|ngay in|isofh|phieu chi dinh|ky ten|bac si kham benh|bs kham benh|ngay \d{1,2} thang \d{1,2} nam)/;
+function cutTail(v){
+  if(!v) return v;
+  const n = deacc(v).toLowerCase();
+  if(n.length !== v.length) return v;
+  const m = n.match(TAIL_RE);
+  return (m && m.index > 0)
+    ? v.slice(0, m.index).trim().replace(/[.,:;\-–]+$/, '').trim()
+    : v;
+}
+
+/* ═════════════ ĐỌC PHIẾU TỪ CHỮ ĐÃ SAO CHÉP ═════════════
+   Bản JavaScript của bộ đọc phiếu trong hoichan_server.py.
+   Chạy ngay trên máy người dùng nên KHÔNG cần server: bác sĩ dùng
+   Live Text (iPhone/Mac) hoặc Google Lens (Android) quét chữ trong ảnh
+   phiếu, sao chép rồi dán vào app. */
+
+const SLIP_FIELDS = {
+  name:      ['ho va ten','ho ten','ho va ten nguoi benh','ten nguoi benh',
+              'ho va ten benh nhan','ten benh nhan'],
+  age:       ['tuoi','nam sinh','ngay sinh','ngay thang nam sinh'],
+  gender:    ['gioi tinh','gioi','nam nu'],
+  code:      ['so vao vien','so vv','ma nguoi benh','ma benh nhan','ma bn','ma y te',
+              'ma ho so','so ho so','so benh an','ma luot kham'],
+  _skip:     ['kinh gui','kinh chuyen','dia chi','doi tuong','ngay vao vien','so the bhyt'],
+  department:['khoa','khoa dieu tri','khoa phong','noi dieu tri','khoa lam sang','don vi dieu tri'],
+  room:      ['buong','phong','buong benh','phong dieu tri','buong dieu tri','buong phong','phong benh'],
+  bed:       ['giuong','giuong benh','so giuong'],
+  diagnosis: ['chan doan','chan doan hien tai','chan doan benh chinh','chan doan vao vien','chan doan so bo'],
+  reason:    ['ly do moi hoi chan','ly do hoi chan','ly do moi kham','ly do kham','ly do',
+              'yeu cau hoi chan','noi dung hoi chan','muc dich hoi chan','van de can hoi chan'],
+  doctor:    ['bac si moi hoi chan','nguoi moi hoi chan','bac si kham benh','bs kham benh',
+              'bac si moi','bac si chi dinh','bac si dieu tri','bs dieu tri','bs chi dinh','bac si','bs'],
+  sender:    ['noi gui','khoa moi','khoa gui','khoa moi hoi chan','noi thuc hien']
+};
+// nhãn dài khớp trước để "khoa phong" không bị "khoa" giành mất
+const SLIP_LABELS = Object.entries(SLIP_FIELDS)
+  .flatMap(([f, as]) => as.map(a => [a, f]))
+  .sort((x, y) => y[0].length - x[0].length);
+const SLIP_MULTILINE = new Set(['diagnosis', 'reason']);
+const SLIP_NO_COLON  = new Set(['bac si kham benh','bs kham benh','bac si moi hoi chan','nguoi moi hoi chan']);
+
+// khoảng trắng trong chữ dán ra có thể nhiều hơn một dấu cách
+const flexRe = (s, tail = '') =>
+  new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+') + tail, 'g');
+
+const TAILRE = /noi\s+thuc\s+hien|yeu\s+cau\s+kham|kham\s+chuyen\s+khoa|voi\s+benh\s+nhan\s+noi\s+tru|nguoi\s+in|ngay\s+in|isofh|phieu\s+chi\s+dinh|ky\s+ten|ky\s+va\s+ghi\s+ro|bac\s+si\s+kham\s+benh|bs\s+kham\s+benh|trang\s+\d|ngay\s+\d{1,2}\s+thang\s+\d{1,2}\s+nam/;
+const REQ_HEAD  = /^yeu cau kham chuyen khoa\b/;
+const REQ_BOILER = /^kham\s+chuyen\s+khoa\s*[-–—]?\s*hoi\s+chan\s*(?:\[[^\]]*\]|\([^)]*\))?\s*/;
+// Chỉ những dòng này mới kết thúc khung yêu cầu. Không dùng TAILRE ở đây vì câu
+// in sẵn có chứa "với bệnh nhân nội trú" — máy quét chữ làm hỏng câu đó thì
+// TAILRE sẽ nuốt luôn phần bác sĩ viết.
+const REQ_END = /nguoi\s+in|ngay\s+in|isofh|bac\s+si\s+kham\s+benh|bs\s+kham\s+benh|ky\s+ten|ky\s+va\s+ghi\s+ro|ngay\s+\d{1,2}\s+thang\s+\d{1,2}\s+nam|trang\s+\d/;
+
+const normVN   = s => deacc(String(s)).toLowerCase().replace(/\s+/g, ' ').trim();
+const normKeep = s => { const o = deacc(String(s)).toLowerCase();
+                        return o.length === String(s).length ? o : null; };
+const trimEdges = s => String(s).replace(/^[\s.,:;–—-]+/, '').replace(/[\s.,:;–—-]+$/, '');
+
+/* Độ giống nhau, để chịu được sai sót chính tả của máy quét chữ */
+function similar(a, b){
+  if(a === b) return 1;
+  const m = a.length, n = b.length;
+  if(!m || !n) return 0;
+  let prev = Array.from({length: n + 1}, (_, j) => j);
+  for(let i = 1; i <= m; i++){
+    const cur = [i];
+    for(let j = 1; j <= n; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return 1 - prev[n] / Math.max(m, n);
+}
+
+/* Bỏ phần in sẵn của phiếu, chỉ giữ lý do bác sĩ thực sự viết */
+const NOI_TRU_RE = /\s*[[(]?\s*voi benh nhan noi tru\s*[\])]?\s*/g;
+const BOILER_HEAD_RE = /^kham chuyen khoa\s*[-–—]?\s*(?:hoi chan)?\s*/;
+function cleanReason(v){
+  v = String(v || '').replace(/\s+/g, ' ').trim();
+  const n = normKeep(v);
+  if(n === null) return trimEdges(v);
+  const parts = [];
+  let pos = 0, m;
+  NOI_TRU_RE.lastIndex = 0;
+  while((m = NOI_TRU_RE.exec(n))){ parts.push(v.slice(pos, m.index)); pos = m.index + m[0].length; }
+  parts.push(v.slice(pos));
+  let s = parts.map(p => p.trim()).filter(Boolean).join(' ');
+
+  const n2 = normKeep(s);                    // bỏ nốt câu in sẵn còn sót ở đầu
+  if(n2){
+    const m2 = n2.match(BOILER_HEAD_RE);
+    if(m2 && m2[0].length < s.length) s = s.slice(m2[0].length);
+  }
+  return trimEdges(s);
+}
+
+/* Cắt bỏ phần lấn sang mục khác nằm cùng dòng */
+function cutValue(v){
+  const n = normKeep(v);
+  if(n === null) return trimEdges(v);
+  let cut = v.length;
+  const m = n.match(TAILRE);
+  if(m && m.index > 0) cut = Math.min(cut, m.index);
+  for(const [alias] of SLIP_LABELS){
+    const re = flexRe(alias, '\\s*:');
+    let mm;
+    while((mm = re.exec(n))) if(mm.index > 0) cut = Math.min(cut, mm.index);
+  }
+  return trimEdges(v.slice(0, cut));
+}
+
+/* Nhận diện nhãn ở đầu dòng → [trường, giá trị] */
+function matchLabel(text){
+  const i = text.search(/[:：]/);
+  if(i >= 0){
+    const key = normVN(text.slice(0, i)).replace(/^[\d\-.)\s]+/, '');
+    if(key.length <= 40){
+      for(const [alias, field] of SLIP_LABELS)
+        if(key === alias || similar(key, alias) >= 0.82)
+          return [field, cutValue(text.slice(i + 1))];
+    }
+  }
+  // nhãn in hoa không có dấu hai chấm, vd "BÁC SĨ KHÁM BỆNH  Th.BS. Nguyễn Văn A"
+  const n = normVN(text);
+  for(const [alias, field] of SLIP_LABELS)
+    if(SLIP_NO_COLON.has(alias) && n.startsWith(alias) && normKeep(text))
+      return [field, cutValue(text.slice(alias.length))];
+  return [null, null];
+}
+
+/* Chữ đã sao chép từ ảnh phiếu → thông tin bệnh nhân */
+function parseSlipText(raw){
+  const lines = String(raw || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const got = {};
+  let last = null, inRequest = false;
+
+  for(const text of lines){
+    const n = normVN(text);
+    if(REQ_HEAD.test(n)){ inRequest = true; last = null; continue; }
+
+    const [field, value] = matchLabel(text);
+    if(field){
+      if(!got[field]) got[field] = value;
+      last = field; inRequest = false; continue;
+    }
+    if(inRequest){
+      if(REQ_END.test(n)){ inRequest = false; last = null; continue; }
+      const m = n.match(REQ_BOILER);
+      let body;
+      if(m) body = text.slice(m[0].length);
+      // câu in sẵn bị đọc hỏng nhưng còn dấu ] của "[với bệnh nhân nội trú]"
+      else if(text.includes(']')) body = text.slice(text.lastIndexOf(']') + 1);
+      else body = text;
+      body = trimEdges(body);
+      if(body){ got.reason = ((got.reason || '') + ' ' + body).trim(); last = 'reason'; }
+      continue;
+    }
+    if(TAILRE.test(n)){ last = null; continue; }
+
+    if(last && !got[last]) got[last] = text;
+    else if(SLIP_MULTILINE.has(last) && got[last] && text.length > 3)
+      got[last] = (got[last] + ' ' + text).trim();
+    else last = null;
+  }
+
+  // vớt tên khi phiếu không ghi nhãn rõ: dòng in hoa toàn phần
+  if(!got.name){
+    for(const t of lines.slice(0, 14)){
+      const s = trimEdges(t), w = s.split(/\s+/);
+      if(w.length >= 2 && w.length <= 7 && s === s.toUpperCase()
+         && /^[A-Z\s]+$/.test(deacc(s).toUpperCase())
+         && !/(benh vien|khoa|phieu|giay|hoi chan|ha noi|truong dai hoc)/.test(normVN(s))){
+        got.name = s; break;
+      }
+    }
+  }
+
+  const g = parseRoom(got.room || '');
+  const ageRaw = got.age || '';
+  const ageNum = (ageRaw.match(/\b(\d{1,3})\b/) || [])[1];
+  const age = ageNum ? (Number(ageNum) > 130 ? new Date().getFullYear() - Number(ageNum) : Number(ageNum)) : 0;
+  const gn = normVN(got.gender || '');
+
+  return {
+    name:           trimEdges(String(got.name || '').replace(/\s+/g, ' ')).split(/\s{3,}/)[0],
+    age,
+    gender:         /\bnu\b/.test(gn) ? 'Nữ' : /\bnam\b/.test(gn) ? 'Nam' : '',
+    code:           String(got.code || '').replace(/\D/g, '').slice(0, 12),
+    department:     trimEdges(String(got.department || '').replace(/\s+/g, ' ')),
+    room:           trimEdges(String(got.room || '').replace(/\s+/g, ' ')),
+    room_number:    g.num, building: g.building, floor: g.floor,
+    bed:            trimEdges(String(got.bed || '').split(/\s+/)[0] || ''),
+    diagnosis:      cutTail(trimEdges(String(got.diagnosis || '').replace(/\s+/g, ' '))),
+    reason:         cleanReason(got.reason || ''),
+    request_doctor: trimEdges(String(got.doctor || '').replace(/\s+/g, ' ')),
+    sender:         trimEdges(String(got.sender || '').replace(/\s+/g, ' '))
+  };
+}
+
+/* Mục quan trọng chưa đọc được — app sẽ nhắc bổ sung */
+function slipMissing(f){
+  return [['name','họ tên'], ['room_number','số buồng'],
+          ['department','khoa'], ['diagnosis','chẩn đoán']]
+    .filter(([k]) => !f[k]).map(([, vi]) => vi);
+}
+
+/* Buồng 3 số = Nhà cũ, ≥4 số = Nhà mới; tầng = chữ số đầu */
+function parseRoom(txt){
+  const digits = String(txt||'').match(/\d+/g);
+  if(!digits) return {building:'', floor:0, num:''};
+  const num = digits.reduce((a,b)=> b.length>=a.length ? b : a);
+  return { building: num.length>=4 ? 'Nhà mới' : 'Nhà cũ', floor: parseInt(num[0])||0, num };
+}
+
+/* ---------- Sắp xếp lộ trình ---------- */
+const unknownLoc = p => !p.room_number;
+function routeSort(a,b){
+  if(unknownLoc(a) !== unknownLoc(b)) return unknownLoc(a) ? 1 : -1;   // chưa rõ buồng ⇒ xếp cuối
+  if(a.building !== b.building) return a.building === 'Nhà cũ' ? -1 : 1;
+  if(a.floor !== b.floor) return UI.dirUp ? a.floor-b.floor : b.floor-a.floor;
+  const ra = parseInt(a.room_number)||0, rb = parseInt(b.room_number)||0;
+  if(ra !== rb) return ra-rb;
+  return String(a.bed).localeCompare(String(b.bed),'vi');
+}
+const isDone = p => p.status === 'done';
+
+/* Danh sách BN dùng cho lộ trình & chế độ đi buồng */
+function routeList(){
+  return P.filter(p => (!UI.hideDone || !isDone(p)) && (!UI.prioOnly || p.priority)).sort(routeSort);
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const total = P.length, done = P.filter(isDone).length, pending = total - done;
+  const stops = new Set(routeList().map(p=>p.building+'|'+p.floor)).size;
+  $('#s-total').textContent = total; $('#s-pending').textContent = pending;
+  $('#s-done').textContent = done;  $('#s-stops').textContent = stops;
+
+  const pct = total ? Math.round(done/total*100) : 0;
+  $('#pbar').style.width = pct+'%'; $('#walk-bar').style.width = pct+'%';
+  $('#pbar-l').textContent = `Đã hội chẩn ${done}/${total} bệnh nhân`;
+  $('#pbar-r').textContent = pct+'%';
+  const pip = $('#pip-route'); pip.textContent = pending; pip.classList.toggle('hide', pending===0);
+
+  renderRoute(); renderFlat(); renderReport(); syncFloorFilter();
+  if($('#sheet').classList.contains('on') && UI.openId) renderSheet(UI.openId);
+  if($('#walk').classList.contains('on')) renderWalk();
+}
+
+function renderRoute(){
+  const list = routeList(), box = $('#route-list');
+  if(!list.length){
+    box.innerHTML = `<div class="card empty">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--green)"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5 5-5"/></svg>
+      <b>${P.length ? 'Đã hội chẩn xong tất cả!' : 'Chưa có bệnh nhân'}</b>
+      <span>${P.length ? 'Bỏ chọn "Ẩn BN đã xong" để xem lại.' : 'Vào tab "Thêm BN" để bắt đầu.'}</span></div>`;
+    return;
+  }
+  // Gom nhóm theo Nhà + Tầng, giữ nguyên thứ tự lộ trình
+  const groups = []; const seen = new Map();
+  list.forEach(p=>{
+    const k = p.building+'|'+p.floor;
+    if(!seen.has(k)){ const g = {key:k, building:p.building, floor:p.floor, items:[]}; seen.set(k,g); groups.push(g); }
+    seen.get(k).items.push(p);
+  });
+  box.innerHTML = groups.map((g,i)=>{
+    const left = g.items.filter(p=>!isDone(p)).length;
+    const unk = !g.building;
+    const rooms = [...new Set(g.items.map(p=>p.room_number))].join(', ');
+    return `<div class="card group">
+      <div class="group-head ${left?'':'zero'}">
+        <div class="step-no" ${unk?'style="background:var(--muted)"':''}>${unk?'?':i+1}</div>
+        <div class="gt">${unk
+          ? `<b>Chưa rõ vị trí</b><span>Cần bổ sung buồng/tầng cho ${g.items.length} phiếu</span>`
+          : `<b>${esc(g.building)} · Tầng ${g.floor}</b><span>Buồng ${esc(rooms)}</span>`}</div>
+        <div class="pillcount ${left?'':'ok'}">${left? left+' cần khám' : 'xong'}</div>
+      </div>
+      ${g.items.map(rowHTML).join('')}
+    </div>`;
+  }).join('');
+}
+
+function rowHTML(p){
+  return `<div class="prow ${isDone(p)?'done':''}" data-open="${p.id}">
+    <div class="dot ${p.status}"></div>
+    <div class="pinfo">
+      <div class="pname">${p.priority?'<span class="star">⚠️</span>':''}${esc(p.name)}
+        <span style="font-weight:500;color:var(--muted);font-size:.8rem">${p.age?p.age+'T':''} ${esc(p.gender)}</span>
+        ${p.review?'<span class="badge-review">CẦN KIỂM TRA</span>':''}</div>
+      <div class="pmeta">${[
+        unknownLoc(p)
+          ? '<span style="color:var(--amber);font-weight:700">⚠️ Chưa rõ buồng — bấm để bổ sung</span>'
+          : `🚪 ${esc(p.room||('Buồng '+p.room_number))} · Giường ${esc(p.bed||'—')}`,
+        esc(p.department)
+      ].filter(Boolean).join(' · ')}</div>
+      <div class="pdiag">${esc(p.diagnosis)}</div>
+      ${p.handwriting ? `<div class="pdiag" style="color:var(--amber);font-weight:600">✍️ ${esc(p.handwriting)}</div>` : ''}
+    </div>
+    <button class="tick ${isDone(p)?'on':''}" data-tick="${p.id}" aria-label="Đánh dấu xong">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </button>
+  </div>`;
+}
+
+function renderFlat(){
+  const q = $('#q').value.toLowerCase().trim();
+  const fb = $('#f-building').value, ff = $('#f-floor').value, fs = $('#f-status').value, so = $('#f-sort').value;
+  let l = P.filter(p=>{
+    if(q && !(`${p.name} ${p.room} ${p.room_number} ${p.department} ${p.diagnosis} ${p.reason} ${p.bed} ${p.request_doctor}`.toLowerCase().includes(q))) return false;
+    if(fb !== 'ALL' && p.building !== fb) return false;
+    if(ff !== 'ALL' && String(p.floor) !== ff) return false;
+    if(fs !== 'ALL' && p.status !== fs) return false;
+    return true;
+  });
+  const cmp = {
+    route: routeSort,
+    pending:(a,b)=> (isDone(a)-isDone(b)) || routeSort(a,b),
+    dept:(a,b)=> a.department.localeCompare(b.department,'vi') || routeSort(a,b),
+    name:(a,b)=> a.name.localeCompare(b.name,'vi'),
+    age:(a,b)=> b.age-a.age
+  }[so];
+  l.sort(cmp);
+  $('#flat-list').innerHTML = l.length ? l.map(rowHTML).join('')
+    : `<div class="empty"><b>Không tìm thấy bệnh nhân</b><span>Thử đổi từ khóa hoặc bộ lọc.</span></div>`;
+}
+
+function syncFloorFilter(){
+  const sel = $('#f-floor'), cur = sel.value;
+  const floors = [...new Set(P.map(p=>p.floor))].filter(Boolean).sort((a,b)=>a-b);
+  sel.innerHTML = `<option value="ALL">📶 Tất cả tầng</option>` + floors.map(f=>`<option value="${f}">Tầng ${f}</option>`).join('');
+  sel.value = floors.map(String).includes(cur) ? cur : 'ALL';
+  const dl = $('#dl-dept');
+  dl.innerHTML = [...new Set(P.map(p=>p.department).filter(Boolean))].map(d=>`<option value="${esc(d)}">`).join('');
+}
+
+/* ---------- Sheet chi tiết ---------- */
+function openSheet(id){
+  UI.openId = id;
+  // hiện sheet TRƯỚC rồi mới dựng nội dung — lúc còn ẩn thì không đo được
+  // chiều cao chữ, các ô nhập sẽ bị cắt cụt.
+  $('#sheet').classList.add('on'); $('#backdrop').classList.add('on');
+  renderSheet(id);
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){
+  UI.openId = null;
+  $('#sheet').classList.remove('on'); $('#backdrop').classList.remove('on');
+  if(!$('#walk').classList.contains('on')) document.body.style.overflow = '';
+  render();
+}
+function get(id){ return P.find(p=>p.id===id); }
+
+function renderSheet(id){
+  const p = get(id); if(!p) return closeSheet();
+  $('#sh-name').textContent = p.name;
+  $('#sh-sub').textContent = [p.age && p.age+' tuổi', p.gender, p.room || (p.room_number && 'Buồng '+p.room_number) || 'chưa rõ buồng',
+   p.bed && 'Giường '+p.bed].filter(Boolean).join(' · ');
+  $('#sh-prio').style.background = p.priority ? 'var(--red-l)' : '';
+  $('#sh-done').textContent = isDone(p) ? '↩︎ Bỏ đánh dấu hoàn thành' : '✓ Hoàn thành hội chẩn';
+  $('#sh-done').className = 'btn ' + (isDone(p) ? '' : 'green');
+  $('#sh-done').style.flex = '1';
+
+  const old = p.building === 'Nhà cũ';
+  const sug = suggest(p);
+
+  $('#sh-body').innerHTML = `
+    ${p.review ? `<div class="review-banner">
+        📄 Thông tin do máy đọc từ ảnh phiếu${p.missing && p.missing.length
+          ? ` — <b>chưa đọc được: ${esc(p.missing.join(', '))}</b>` : ''}.
+        Xin đối chiếu với ảnh rồi bấm xác nhận.
+        <button class="btn wide green" style="margin-top:9px" id="sh-ok">✓ Thông tin đã đúng</button>
+      </div>` : ''}
+    <div class="block">
+      <div class="badges">${[
+        p.building && `<span class="badge ${old?'b-old':'b-new'}">${old?'🏢':'🏥'} ${esc(p.building)}</span>`,
+        p.floor    && `<span class="badge b-floor">Tầng ${p.floor}</span>`,
+        (p.room || p.bed)
+          ? `<span class="badge b-room">🚪 ${esc(p.room||p.room_number||'?')}${p.bed?' · G.'+esc(p.bed):''}</span>`
+          : `<span class="badge b-room" style="background:var(--amber-l);color:var(--amber)">⚠️ Chưa rõ buồng</span>`,
+        p.department && `<span class="badge b-dept">${esc(p.department)}</span>`
+      ].filter(Boolean).join('')}</div>
+      <div style="margin-top:9px">${slipSummary(p).map(([k,v]) =>
+        `<div class="kv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')
+        || '<div class="kv"><span style="color:var(--muted)">Chưa có thông tin phiếu</span></div>'}</div>
+      ${p.doneAt ? `<div class="kv"><b>Hoàn thành</b><span>${new Date(p.doneAt).toLocaleString('vi-VN')}</span></div>`:''}
+      <button class="btn wide ghost" style="margin-top:9px" id="sh-copy-slip">📋 Sao chép tóm tắt phiếu</button>
+      ${(p.filename||p.photo) ? `<button class="btn wide ghost" style="margin-top:9px" id="sh-img">🖼️ ${p.review?'Đối chiếu ảnh phiếu':'Xem phiếu khám'}</button><div id="sh-img-box"></div>`:''}
+    </div>
+
+    <div class="block">
+      <div class="label">Trạng thái</div>
+      <div class="statuses">
+        ${[['pending','⏳ Chưa'],['doing','🔄 Đang'],['done','✅ Xong'],['defer','⏸️ Hoãn']]
+          .map(([s,t])=>`<button data-s="${s}" class="${p.status===s?'on':''}" data-status="${s}">${t}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="label">Sinh hiệu tại giường</div>
+      <div class="vitals">
+        <div><label>HA (mmHg)</label><input data-f="bp" value="${esc(p.bp)}" placeholder="130/80" inputmode="numeric"></div>
+        <div><label>Mạch (l/ph)</label><input data-f="hr" value="${esc(p.hr)}" placeholder="78" inputmode="numeric"></div>
+        <div><label>SpO₂ (%)</label><input data-f="spo2" value="${esc(p.spo2)}" placeholder="97" inputmode="numeric"></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="label">1. Lý do hội chẩn</div>
+      <div class="ta-wrap">
+        <textarea class="inp" data-f="reason" placeholder="Lý do khoa bạn mời hội chẩn…">${esc(p.reason)}</textarea>
+        <button class="mic" data-mic="reason" title="Đọc để nhập">🎤</button>
+      </div>
+      ${sugBox('reason', SUG_LYDO)}
+    </div>
+
+    <div class="block">
+      <div class="label">2. Lâm sàng</div>
+      <div class="ta-wrap">
+        <textarea class="inp" data-f="clinical" placeholder="BN …, vào viện vì …">${esc(p.clinical)}</textarea>
+        <button class="mic" data-mic="clinical" title="Đọc để nhập">🎤</button>
+      </div>
+      <details class="sug-more" ${p.clinical ? '' : 'open'}>
+        <summary>📋 Dán bệnh án điện tử để máy tóm tắt</summary>
+        <textarea class="inp" id="emr-in" data-f="emr" style="margin-top:7px;min-height:90px"
+          placeholder="Dán đoạn bệnh án điện tử vào đây…">${esc(p.emr)}</textarea>
+        <button class="btn wide blue" style="margin-top:7px" id="emr-run">
+          ✨ Tóm tắt vào mục 2 và 3
+        </button>
+      </details>
+    </div>
+
+    <div class="block">
+      <div class="label">3. Cận lâm sàng</div>
+      <div class="ta-wrap">
+        <textarea class="inp" data-f="paraclinical"
+          placeholder="Điện tim: … Siêu âm tim: … Men tim: … ProBNP: …">${esc(p.paraclinical)}</textarea>
+        <button class="mic" data-mic="paraclinical" title="Đọc để nhập">🎤</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="label">4. Kết luận hội chẩn</div>
+      <div class="ta-wrap">
+        <textarea class="inp" data-f="conclusion" placeholder="Kết luận của bác sĩ hội chẩn…">${esc(p.conclusion)}</textarea>
+        <button class="mic" data-mic="conclusion" title="Đọc để nhập">🎤</button>
+      </div>
+      ${sugBox('conclusion', sug.kl)}
+    </div>
+
+    <div class="block">
+      <div class="label">5. Đề xuất</div>
+      <div class="ta-wrap">
+        <textarea class="inp" data-f="plan" placeholder="Hướng xử trí, thuốc, xét nghiệm bổ sung…">${esc(p.plan)}</textarea>
+        <button class="mic" data-mic="plan" title="Đọc để nhập">🎤</button>
+      </div>
+      ${sugBox('plan', sug.xt)}
+    </div>
+
+    <div class="block">
+      <div class="label">Ghi chú thêm</div>
+      <div class="ta-wrap">
+        <textarea class="inp" data-f="note" placeholder="Ghi chú riêng, cần theo dõi, hẹn khám lại…">${esc(p.note)}</textarea>
+        <button class="mic" data-mic="note" title="Đọc để nhập">🎤</button>
+      </div>
+      <button class="btn wide ghost" style="margin-top:10px" id="sh-copy">📋 Sao chép kết quả BN này</button>
+    </div>
+
+    <details class="block" ${p.review ? 'open' : ''}>
+      <summary style="font-weight:700;font-size:.88rem;cursor:pointer">✏️ Sửa thông tin hành chính</summary>
+      <div style="margin-top:11px">
+        <div class="field"><input class="inp" data-f="name" value="${esc(p.name)}" placeholder="Họ tên"></div>
+        <div class="row2">
+          <div class="field"><input class="inp" data-f="room" value="${esc(p.room)}" placeholder="Buồng"></div>
+          <div class="field"><input class="inp" data-f="bed" value="${esc(p.bed)}" placeholder="Giường"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><input class="inp" data-f="age" value="${p.age||''}" placeholder="Tuổi" inputmode="numeric"></div>
+          <div class="field"><input class="inp" data-f="gender" value="${esc(p.gender)}" placeholder="Giới tính"></div>
+        </div>
+        <div class="field"><input class="inp" data-f="department" value="${esc(p.department)}" placeholder="Khoa"></div>
+        <div class="field"><textarea class="inp" data-f="diagnosis" placeholder="Chẩn đoán">${esc(p.diagnosis)}</textarea></div>
+        <div class="field"><input class="inp" data-f="handwriting" value="${esc(p.handwriting)}" placeholder="Bút tích viết tay trên phiếu"></div>
+        <div class="field"><input class="inp" data-f="code" value="${esc(p.code)}" placeholder="Mã hồ sơ / số vào viện" inputmode="numeric"></div>
+        <div class="field"><input class="inp" data-f="request_doctor" value="${esc(p.request_doctor)}" placeholder="BS mời hội chẩn"></div>
+        <button class="btn wide" id="sh-del" style="color:var(--red);border-color:var(--red)">🗑️ Xóa bệnh nhân này</button>
+      </div>
+    </details>
+    <div style="height:6px"></div>`;
+  $$('#sh-body textarea').forEach(grow);
+}
+/* Ô nhập tự cao dần theo nội dung — không phải cuộn trong ô */
+function grow(ta){ ta.style.height = 'auto'; ta.style.height = Math.max(70, ta.scrollHeight + 2) + 'px'; }
+
+/* ═══════ Tóm tắt phiếu mời hội chẩn (hiện ngay sau khi đọc ảnh) ═══════ */
+function slipSummary(p){
+  const khoa = [p.department, [p.room, p.bed && 'Giường: ' + p.bed].filter(Boolean).join(' ')]
+                 .filter(Boolean).join('. ');
+  const ten  = [p.name, p.gender && p.gender.toLowerCase(), p.age && p.age + ' tuổi']
+                 .filter(Boolean).join(' ');
+  return [
+    p.code        && ['Mã hồ sơ',          p.code],
+    ten           && ['Họ tên BN',         ten],
+    khoa          && ['Khoa',              khoa],
+    p.diagnosis   && ['Chẩn đoán',         p.diagnosis],
+    p.reason      && ['Lý do hội chẩn',    p.reason],
+    p.handwriting && ['Bút tích viết tay', p.handwriting],
+    p.request_doctor && ['BS mời hội chẩn', p.request_doctor]
+  ].filter(Boolean);
+}
+const slipSummaryText = p => slipSummary(p).map(([k, v]) => `• ${k}: ${v}`).join('\n');
+
+/* ═══════ Tóm tắt bệnh án điện tử thành mục "1. Lâm sàng" ═══════
+   Rút các ý từ đoạn văn bản dán vào; mục nào không tìm thấy để trống [] */
+
+const SYMPTOMS = [
+  [/\bdau nguc\b/, 'đau ngực'], [/\bkho tho\b/, 'khó thở'],
+  [/\bhoi hop\b|\btrong nguc\b/, 'hồi hộp trống ngực'],
+  [/\btim dap nhanh\b|\bnhip nhanh\b/, 'tim đập nhanh'],
+  [/\bngat\b/, 'ngất'], [/\bchoang\b/, 'choáng'], [/\bchong mat\b/, 'chóng mặt'],
+  [/\bphu\b(?! san)/, 'phù'], [/\bmet\b|\bmet moi\b/, 'mệt'],
+  [/\bdau dau\b/, 'đau đầu'], [/\bho ra mau\b/, 'ho ra máu'],
+  [/\bsot\b/, 'sốt'], [/\bdau bung\b/, 'đau bụng']
+];
+
+// Nơi phải dừng khi lấy giá trị của một mục cận lâm sàng
+const CLS_STOP = /[\n;]|\.\s|(?:sieu am|dien tim|dien tam do|\becg\b|men tim|troponin|pro\s*-?\s*bnp|\bbnp\b|x[- ]?quang|xet nghiem|cong thuc mau|sinh hoa|chan doan|ket luan|de xuat|dien giai)/;
+
+function summarizeEMR(raw, p){
+  const T = String(raw || '').replace(/[ \t]+/g, ' ').trim();
+  if(!T) return '';
+  const N = deacc(T).toLowerCase();
+  const aligned = N.length === T.length;
+
+  /* Lấy đoạn văn ngay sau một trong các mẫu nhãn */
+  const after = (patterns, maxLen = 170) => {
+    if(!aligned) return '';
+    for(const re of patterns){
+      const m = N.match(re);
+      if(!m) continue;
+      const start = m.index + m[0].length;
+      const rest = N.slice(start, start + maxLen);
+      const stop = rest.search(CLS_STOP);
+      const end = start + (stop > 0 ? stop : Math.min(maxLen, rest.length));
+      const val = T.slice(start, end).replace(/^[:：\-–\s]+/, '').replace(/[.,;:\s]+$/, '').trim();
+      if(val) return val;
+    }
+    return '';
+  };
+
+  const num = re => { const m = N.match(re); return m ? m[1] : ''; };
+
+  const gender = p.gender || (/\bgioi tinh\s*:?\s*nu\b/.test(N) ? 'Nữ'
+                 : /\bgioi tinh\s*:?\s*nam\b/.test(N) ? 'Nam' : '');
+  const age    = p.age || num(/\b(\d{1,3})\s*tuoi\b/) || num(/\btuoi\s*:?\s*(\d{1,3})\b/);
+
+  const lyDo   = after([/(?:ly do vao vien|ly do nhap vien|ly do den kham|vao vien vi|ly do vao)\s*:?\s*/]);
+  const mach   = num(/(?:tan so tim|nhip tim|\bmach\b|\btst\b)\s*:?\s*(\d{2,3})/);
+  const trieu  = [...new Set(SYMPTOMS.filter(([re]) => re.test(N)).map(([, vi]) => vi))].join(', ');
+
+  const ecg    = after([/(?:dien tam do|dien tim|\becg\b)\s*:?\s*/]);
+  const sieuAm = after([/sieu am (?:doppler )?tim\s*:?\s*/, /\bsieu am\s*:?\s*/]);
+  const menTim = after([/(?:men tim|hs\s*-?\s*troponin\s*t?|troponin\s*t?(?:\s*hs)?|ck\s*-?\s*mb)\s*:?\s*/]);
+  const bnp    = after([/(?:nt\s*-?\s*pro\s*-?\s*bnp|pro\s*-?\s*bnp|\bbnp\b)\s*:?\s*/]);
+
+  const f = v => v || '[]';
+  const who = [gender ? 'BN ' + gender.toLowerCase() : 'BN', age ? age + ' tuổi' : ''].filter(Boolean).join(' ');
+
+  return `${who}, vào viện vì ${f(lyDo)}.\n`
+       + `Hiện tại, BN ${f(trieu)}, tim ${mach || '[]'} chu kì/phút.\n`
+       + `Cận lâm sàng: Điện tim: ${f(ecg)}. Siêu âm tim: ${f(sieuAm)}. `
+       + `Men tim: ${f(menTim)}. ProBNP: ${f(bnp)}.`;
+}
+
+/* Hộp gợi ý: 2 mục liên quan nhất hiện sẵn, phần còn lại thu gọn */
+function sugBox(field, arr){
+  const chip = t => `<button class="chip sug" data-ins="${field}" data-txt="${esc(t)}">${esc(t)}</button>`;
+  const top = arr.slice(0,2), rest = arr.slice(2);
+  return `<div class="chips" style="margin-top:8px">${top.map(chip).join('')}</div>
+    ${rest.length ? `<details class="sug-more"><summary>💡 Thêm ${rest.length} gợi ý</summary>
+      <div class="chips" style="margin-top:7px">${rest.map(chip).join('')}</div></details>` : ''}`;
+}
+
+/* Gợi ý theo chẩn đoán — đẩy mục liên quan lên đầu */
+function suggest(p){
+  const d = (p.diagnosis||'').toLowerCase();
+  const boost = (arr, keys) => {
+    const hit = [], rest = [];
+    arr.forEach(t => (keys.some(k=>t.toLowerCase().includes(k)) ? hit : rest).push(t));
+    return hit.concat(rest);
+  };
+  let kl = SUG_KL.slice(), xt = SUG_XT.slice();
+  if(d.includes('rung nhĩ')){ kl = boost(kl,['rung nhĩ']); xt = boost(xt,['tần số','kháng vitamin k','doac']); }
+  if(d.includes('tha') || d.includes('tăng huyết áp')){ kl = boost(kl,['tha']); xt = boost(xt,['huyết áp','ưcmc']); }
+  if(d.includes('suy tim') || d.includes('ef')) kl = boost(kl,['suy tim']);
+  return { kl, xt };
+}
+
+/* ---------- Chế độ đi buồng ---------- */
+function openWalk(){
+  const l = routeList();
+  if(!l.length){ toast('Không còn bệnh nhân nào cần đi buồng 🎉'); return; }
+  UI.walkIdx = 0;
+  $('#walk').classList.add('on'); document.body.style.overflow='hidden';
+  renderWalk();
+}
+function closeWalk(){ $('#walk').classList.remove('on'); document.body.style.overflow=''; render(); }
+function renderWalk(){
+  const l = routeList();
+  if(!l.length){ closeWalk(); toast('🎉 Đã hội chẩn xong tất cả bệnh nhân!'); return; }
+  UI.walkIdx = Math.max(0, Math.min(UI.walkIdx, l.length-1));
+  const p = l[UI.walkIdx];
+  $('#walk-step').textContent = `Điểm ${UI.walkIdx+1}/${l.length} · ${p.building} · Tầng ${p.floor}`;
+  $('#walk-room').textContent = `${p.room || 'Buồng '+p.room_number} — G.${p.bed||'—'}`;
+  const nxt = l[UI.walkIdx+1];
+  $('#walk-body').innerHTML = `
+    <div class="card" style="padding:15px;margin-bottom:11px">
+      <div style="font-size:1.32rem;font-weight:800">${p.priority?'⚠️ ':''}${esc(p.name)}</div>
+      <div style="color:var(--muted);font-size:.88rem;margin-top:2px">${p.age?p.age+' tuổi · ':''}${esc(p.gender)} · ${esc(p.department)}</div>
+      <div class="kv" style="margin-top:10px"><b>Chẩn đoán</b><span>${esc(p.diagnosis)||'—'}</span></div>
+      <div class="kv"><b>BS mời</b><span>${esc(p.request_doctor)||'—'}</span></div>
+    </div>
+    <button class="btn wide primary lg" data-open="${p.id}">📝 Nhập kết quả hội chẩn</button>
+    <div style="height:11px"></div>
+    ${nxt ? `<div class="card" style="padding:12px">
+        <div class="label">Tiếp theo</div>
+        <div style="font-weight:700">${esc(nxt.name)}</div>
+        <div style="color:var(--muted);font-size:.83rem">${esc(nxt.room||nxt.room_number)} · ${nxt.building} tầng ${nxt.floor}${nxt.floor!==p.floor?' · 🚶 đổi tầng':''}</div>
+      </div>` : `<div class="card" style="padding:12px;text-align:center;color:var(--green);font-weight:700">🏁 Bệnh nhân cuối cùng</div>`}`;
+  const pct = P.length ? Math.round(P.filter(isDone).length/P.length*100) : 0;
+  $('#walk-bar').style.width = pct+'%';
+}
+
+/* ---------- Báo cáo ---------- */
+function reportText(){
+  const now = new Date();
+  const list = P.filter(p => UI.reportAll || isDone(p)).sort(routeSort);
+  const head = `BÁO CÁO HỘI CHẨN LÂM SÀNG — ${now.toLocaleDateString('vi-VN')}\n`
+    + `Trung tâm Tim mạch — Bệnh viện Đại học Y Hà Nội\n`
+    + `Tổng ${P.length} BN · Đã hội chẩn ${P.filter(isDone).length} · Còn lại ${P.filter(p=>!isDone(p)).length}\n`
+    + '='.repeat(46) + '\n\n';
+  if(!list.length) return head + '(Chưa có bệnh nhân nào được hội chẩn)\n';
+  return head + list.map((p,i)=>{
+    const v = [p.bp && 'HA '+p.bp, p.hr && 'M '+p.hr+' l/ph', p.spo2 && 'SpO2 '+p.spo2+'%'].filter(Boolean).join(' · ');
+    const st = {pending:'Chưa khám',doing:'Đang khám',done:'Đã hội chẩn',defer:'Tạm hoãn'}[p.status];
+    return [
+      `${i+1}. ${p.name}${p.age?', '+p.age+' tuổi':''}${p.gender?', '+p.gender:''}${p.priority?'  [ƯU TIÊN]':''}`,
+      `   Vị trí : ${p.building} · Tầng ${p.floor} · ${p.room||p.room_number} · Giường ${p.bed||'—'}`,
+      `   Khoa   : ${p.department}${p.request_doctor?'  (BS mời: '+p.request_doctor+')':''}`,
+      p.code && `   Mã hồ sơ: ${p.code}`,
+      `   CĐ     : ${p.diagnosis||'—'}`,
+      p.reason && `   Lý do mời: ${p.reason}`,
+      p.handwriting && `   Bút tích: ${p.handwriting}`,
+      v && `   Sinh hiệu: ${v}`,
+      p.clinical && '   2. Lâm sàng: ' + p.clinical.replace(/\n/g, '\n      '),
+      p.paraclinical && '   3. Cận lâm sàng: ' + p.paraclinical.replace(/\n/g, '\n      '),
+      p.conclusion && `   4. Kết luận hội chẩn: ${p.conclusion}`,
+      p.plan && `   5. Đề xuất: ${p.plan}`,
+      p.note && `   Ghi chú : ${p.note}`,
+      `   Trạng thái: ${st}${p.doneAt?' — '+new Date(p.doneAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):''}`
+    ].filter(Boolean).join('\n');
+  }).join('\n\n') + '\n';
+}
+function renderReport(){ $('#report-out').value = reportText(); }
+/* Mục "1. Lâm sàng" chứa cả phần cận lâm sàng — tách đôi để dán ra thành 2 mục */
+function splitClinical(text){
+  const c = String(text || '').trim();
+  const n = deacc(c).toLowerCase();
+  const m = (n.length === c.length) ? n.match(/can lam sang\s*:?\s*/) : null;
+  const flat = s => s.replace(/\s*\n\s*/g, ' ').trim().replace(/^[.,;:\s]+/, '');
+  return m
+    ? { lamSang: flat(c.slice(0, m.index)), canLamSang: flat(c.slice(m.index + m[0].length)) }
+    : { lamSang: flat(c), canLamSang: '' };
+}
+
+/* Kết quả hội chẩn để dán vào bệnh án — đúng 5 mục, không kèm thời gian */
+function patientText(p){
+  const flat = s => String(s || '').replace(/\s*\n\s*/g, ' ').trim();
+  return [
+    `1. Lý do hội chẩn: ${p.reason || ''}`,
+    `2. Lâm sàng: ${flat(p.clinical)}`,
+    `3. Cận lâm sàng: ${flat(p.paraclinical)}`,
+    `4. Kết luận hội chẩn: ${p.conclusion || ''}`,
+    `5. Đề xuất: ${p.plan || ''}`
+  ].join('\n');
+}
+
+/* ---------- Tiện ích ---------- */
+let toastT;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2200);
+}
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast('📋 Đã sao chép'); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity=0;
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('📋 Đã sao chép'); }catch(_){ toast('Không sao chép được'); }
+    ta.remove();
+  }
+}
+function download(name, text, type){
+  const b = new Blob([text], {type: type||'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+}
+/* Nén ảnh về tối đa 1400px / JPEG 0.62 để không tràn localStorage */
+function compress(file){
+  return new Promise((res,rej)=>{
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, 1400/Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', .62));
+      };
+      img.onerror = rej; img.src = fr.result;
+    };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- Đồng bộ từ server.py (nếu có) ---------- */
+async function syncServer(loud){
+  if(!/^https?:$/.test(location.protocol)){          // mở bằng file:// ⇒ không có server
+    $('#sub').textContent = 'Ngoại tuyến';
+    if(loud) toast('Đang mở file trực tiếp — không có server để đồng bộ');
+    return false;
+  }
+  try{
+    const r = await fetch('/api/patients', {cache:'no-store'});
+    if(!r.ok) throw 0;
+    const data = await r.json();
+    if(!Array.isArray(data)) throw 0;
+    let added = 0;
+    data.forEach(sp=>{
+      if(GONE.includes(sp.id)) return;                 // đã xóa thì đừng thêm lại
+      const exists = P.some(p => p.id === sp.id || (sp.filename && p.filename === sp.filename));
+      if(!exists){ P.push(norm(sp)); added++; }        // chỉ thêm mới, không ghi đè kết quả đã nhập
+    });
+    if(added){ save(); render(); }
+    $('#sub').textContent = `Đã nối server (${data.length} phiếu)`;
+    if(loud) toast(added ? `✅ Thêm ${added} bệnh nhân mới` : '✓ Không có phiếu mới');
+    HAS_SERVER = true; markPhotoBox();
+    return true;
+  }catch(e){
+    $('#sub').textContent = 'Ngoại tuyến';
+    if(loud) toast('Không thấy server — vẫn dùng bình thường bằng cách dán chữ phiếu');
+    HAS_SERVER = false; markPhotoBox();
+    return false;
+  }
+}
+
+/* Không có server thì nói thẳng, đừng để bác sĩ bấm vào rồi gặp lỗi khó hiểu */
+function markPhotoBox(){
+  const box = $('#drop');
+  if(!box) return;
+  box.classList.toggle('off', !HAS_SERVER);
+  const note = $('#drop-note');
+  if(note) note.textContent = HAS_SERVER
+    ? 'Chọn được nhiều ảnh một lúc — máy sẽ tự đọc và điền thông tin.'
+    : 'Cách này chỉ chạy khi mở app từ máy Mac có cài server. Ở đây hãy dùng ô dán chữ bên trên.';
+}
+
+/* ---------- Nhập bằng giọng nói (Chrome/Safari) ---------- */
+let rec = null, recBtn = null;
+function voice(field, btn){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('Thiết bị chưa hỗ trợ nhập giọng nói'); return; }
+  if(rec){ rec.stop(); return; }
+  const ta = $(`#sh-body [data-f="${field}"]`); if(!ta) return;
+  rec = new SR(); rec.lang = 'vi-VN'; rec.interimResults = false; rec.continuous = false;
+  recBtn = btn; btn.classList.add('rec');
+  rec.onresult = e => {
+    const txt = Array.from(e.results).map(r=>r[0].transcript).join(' ').trim();
+    ta.value = (ta.value ? ta.value.replace(/\s*$/,'') + ' ' : '') + txt;
+    ta.dispatchEvent(new Event('input', {bubbles:true}));
+  };
+  rec.onerror = () => toast('Không nghe được, thử lại');
+  rec.onend = () => { btn.classList.remove('rec'); rec = null; };
+  rec.start(); toast('🎤 Đang nghe…');
+}
+
+/* =========================== SỰ KIỆN =========================== */
+/* Tab */
+$$('.tabbar button').forEach(b => b.onclick = () => {
+  $$('.tabbar button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  $$('.view').forEach(v=>v.classList.remove('on'));
+  $('#'+b.dataset.tab).classList.add('on');
+  UI.tab = b.dataset.tab; window.scrollTo(0,0);
+});
+
+/* Bộ lọc lộ trình */
+$('#c-hidedone').onclick = e => { UI.hideDone = !UI.hideDone; e.target.classList.toggle('on', UI.hideDone); render(); };
+$('#c-prio').onclick     = e => { UI.prioOnly = !UI.prioOnly; e.target.classList.toggle('on', UI.prioOnly); render(); };
+$('#c-dir').onclick      = e => {
+  UI.dirUp = !UI.dirUp;
+  e.target.textContent = UI.dirUp ? 'Đi từ tầng thấp ↑' : 'Đi từ tầng cao ↓';
+  e.target.classList.toggle('on', !UI.dirUp); render();
+};
+['#q','#f-building','#f-floor','#f-status','#f-sort'].forEach(s => {
+  $(s).addEventListener('input', renderFlat); $(s).addEventListener('change', renderFlat);
+});
+
+/* Mở chi tiết / tick nhanh (uỷ quyền sự kiện) */
+document.addEventListener('click', e => {
+  const tick = e.target.closest('[data-tick]');
+  if(tick){
+    e.stopPropagation();
+    const p = get(tick.dataset.tick); if(!p) return;
+    setStatus(p, isDone(p) ? 'pending' : 'done');
+    return;
+  }
+  const open = e.target.closest('[data-open]');
+  if(open){ openSheet(open.dataset.open); }
+});
+
+function setStatus(p, s){
+  p.status = s;
+  p.doneAt = (s === 'done') ? new Date().toISOString() : null;
+  save(); render();
+  if(s === 'done') toast('✅ ' + p.name + ' — đã hội chẩn');
+}
+
+/* Sheet */
+$('#sh-close').onclick = closeSheet;
+$('#backdrop').onclick = closeSheet;
+$('#sh-prio').onclick = () => { const p = get(UI.openId); if(!p) return; p.priority = !p.priority; save(); renderSheet(p.id); render(); };
+$('#sh-done').onclick = () => {
+  const p = get(UI.openId); if(!p) return;
+  setStatus(p, isDone(p) ? 'pending' : 'done');
+  if(isDone(p)){ closeSheet(); if($('#walk').classList.contains('on')) renderWalk(); }
+  else renderSheet(p.id);
+};
+/* Lưu tức thời mọi ô nhập trong sheet */
+$('#sh-body').addEventListener('input', e => {
+  const f = e.target.dataset.f; if(!f) return;
+  if(e.target.tagName === 'TEXTAREA') grow(e.target);
+  const p = get(UI.openId); if(!p) return;
+  let v = e.target.value;
+  if(f === 'age') v = Number(v)||0;
+  p[f] = v;
+  if(f === 'room'){ const g = parseRoom(v); p.room_number = g.num; p.building = g.building; p.floor = g.floor; }
+  save();
+  if(['name','room','bed','age','gender'].includes(f))
+    $('#sh-sub').textContent = [p.age && p.age+' tuổi', p.gender, p.room || (p.room_number && 'Buồng '+p.room_number) || 'chưa rõ buồng',
+   p.bed && 'Giường '+p.bed].filter(Boolean).join(' · ');
+  if(f === 'name') $('#sh-name').textContent = p.name;
+});
+$('#sh-body').addEventListener('click', e => {
+  const p = get(UI.openId); if(!p) return;
+  const st = e.target.closest('[data-status]');
+  if(st){ setStatus(p, st.dataset.status); renderSheet(p.id); return; }
+  const ins = e.target.closest('[data-ins]');
+  if(ins){
+    const f = ins.dataset.ins, ta = $(`#sh-body [data-f="${f}"]`);
+    const t = ins.dataset.txt;
+    ta.value = ta.value.trim() ? ta.value.trim().replace(/\.?$/,'. ') + t : t;
+    p[f] = ta.value; save(); grow(ta); ta.focus(); return;
+  }
+  const mic = e.target.closest('[data-mic]');
+  if(mic){ voice(mic.dataset.mic, mic); return; }
+  if(e.target.id === 'sh-ok'){
+    p.review = false; p.missing = []; save(); renderSheet(p.id); render();
+    toast('✓ Đã xác nhận thông tin'); return;
+  }
+  if(e.target.id === 'emr-run'){
+    const src = ($('#emr-in') || {}).value || '';
+    if(!src.trim()){ toast('Chưa có nội dung bệnh án để tóm tắt'); return; }
+    p.emr = src;
+    const s = splitClinical(summarizeEMR(src, p));
+    p.clinical = s.lamSang; p.paraclinical = s.canLamSang;
+    save(); renderSheet(p.id);
+    toast('✨ Đã tóm tắt — xin kiểm tra lại mục 2 và 3');
+    return;
+  }
+  if(e.target.id === 'sh-copy-slip'){ copy(slipSummaryText(p)); return; }
+  if(e.target.id === 'sh-copy'){ copy(patientText(p)); return; }
+  if(e.target.id === 'sh-del'){
+    if(confirm(`Xóa bệnh nhân "${p.name}" khỏi danh sách?`)){
+      P = P.filter(x => x.id !== p.id);
+      if(!GONE.includes(p.id)) GONE.push(p.id);
+      save(); closeSheet(); toast('Đã xóa');
+    }
+    return;
+  }
+  if(e.target.id === 'sh-img'){
+    const box = $('#sh-img-box');
+    box.innerHTML = box.innerHTML ? '' :
+      `<img class="receipt" style="margin-top:9px" src="${esc(p.photo || p.filename)}" alt="Phiếu khám"
+        onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'hint',textContent:'Không tải được ảnh phiếu (cần chạy server.py trong thư mục chứa ảnh).'}))">`;
+    return;
+  }
+});
+
+/* Đi buồng */
+$('#btn-walk').onclick   = openWalk;
+$('#walk-close').onclick = closeWalk;
+$('#walk-prev').onclick  = () => { UI.walkIdx--; renderWalk(); };
+$('#walk-next').onclick  = () => { UI.walkIdx++; renderWalk(); };
+$('#walk-done').onclick  = () => {
+  const l = routeList(), p = l[UI.walkIdx]; if(!p) return;
+  setStatus(p, 'done');
+  if(UI.hideDone) renderWalk(); else { UI.walkIdx++; renderWalk(); }
+};
+
+/* ---------- Dán chữ phiếu → tự điền thông tin (không cần server) ---------- */
+$('#slip-run').onclick = () => {
+  const src = $('#slip-in').value;
+  if(!src.trim()){ toast('Chưa có chữ nào để đọc'); return; }
+  const f = parseSlipText(src);
+  if(!f.name && !f.room_number && !f.diagnosis){
+    toast('⚠️ Không nhận ra thông tin phiếu — kiểm tra lại phần chữ đã dán');
+    return;
+  }
+  const miss = slipMissing(f);
+  const p = norm(Object.assign({}, f, { review:true, missing:miss, status:'pending' }));
+  P.push(p); save(); render();
+  $('#slip-in').value = '';
+  toast(miss.length ? `Đã đọc — còn thiếu ${miss.join(', ')}` : '✅ Đã đọc xong phiếu');
+  openSheet(p.id);
+};
+
+/* ---------- Đọc ảnh phiếu → tự điền thông tin ---------- */
+const drop = $('#drop');
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault(); drop.classList.add('over');
+}));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault(); drop.classList.remove('over');
+}));
+drop.addEventListener('drop', e => readSlips([...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))));
+$('#a-shots').onchange = e => { readSlips([...e.target.files]); e.target.value = ''; };
+
+async function readSlips(files){
+  if(!files.length) return;
+  const log = $('#ocr-log');
+
+  if(!HAS_SERVER){                 // không có server → nói rõ, đừng gọi rồi báo lỗi kỹ thuật
+    log.className = 'card';
+    log.innerHTML = noServerHelp();
+    toast('Ở đây hãy dùng ô “Dán chữ từ ảnh phiếu”');
+    $('#slip-in').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  log.className = 'card';
+  log.innerHTML = files.map((f,i) =>
+    `<div class="ocr-item" id="ocr-${i}"><span class="st">⏳</span><span>${esc(f.name)}</span></div>`).join('');
+
+  let ok = 0, firstNeedsReview = null;
+  for(let i = 0; i < files.length; i++){
+    const row = $('#ocr-' + i), st = row.querySelector('.st'), label = row.querySelector('span:last-child');
+    st.textContent = '🔍'; label.textContent = 'Đang đọc…';
+    try{
+      const res = await fetch('/api/ocr', {
+        method:'POST', body: files[i],
+        headers:{'X-Filename': files[i].name || 'phieu.jpg'}
+      });
+      const d = await res.json();
+      if(!d.ok) throw new Error(d.error || 'Không đọc được');
+
+      const p = norm(Object.assign({}, d.fields, {
+        review: true, missing: d.missing || [], status: 'pending'
+      }));
+      P.push(p); ok++;
+      if(!firstNeedsReview) firstNeedsReview = p.id;
+      st.textContent = (d.missing && d.missing.length) ? '⚠️' : '✅';
+      label.innerHTML = `<b>${esc(p.name)}</b> · ${esc(p.room || 'chưa rõ buồng')}`
+        + (d.missing && d.missing.length ? ` <span style="color:var(--amber)">— thiếu ${esc(d.missing.join(', '))}</span>` : '');
+    }catch(err){
+      st.textContent = '❌';
+      // Mỗi trình duyệt báo lỗi mạng một kiểu ("Failed to fetch", "The string did
+      // not match the expected pattern"…) nên không cố đoán — chỉ nói điều hữu ích.
+      label.textContent = 'Không gọi được server để đọc ảnh — xem hướng dẫn bên dưới';
+      HAS_SERVER = false; markPhotoBox();
+    }
+  }
+
+  if(ok){
+    save(); render();
+    toast(`✅ Đã đọc ${ok}/${files.length} phiếu — kiểm tra lại giúp tôi`);
+    if(firstNeedsReview) openSheet(firstNeedsReview);
+  }else{
+    log.insertAdjacentHTML('beforeend', noServerHelp());
+  }
+}
+
+function noServerHelp(){
+  return `<div class="ocr-item" style="display:block;color:var(--muted)">
+      <b style="color:var(--text)">Chức năng up thẳng ảnh cần máy Mac chạy server.</b><br>
+      Cách dùng được ở mọi nơi: cuộn lên ô <b>“Dán chữ từ ảnh phiếu”</b>.
+      Trên iPhone/Mac mở ảnh phiếu → giữ tay vào chữ → Chọn Tất cả → Sao chép,
+      rồi dán vào ô đó. Android dùng Google Lens, Windows dùng Google Lens trong Chrome.
+    </div>`;
+}
+
+/* Thêm BN */
+$('#a-room').addEventListener('input', e => {
+  const g = parseRoom(e.target.value);
+  $('#a-hint').textContent = g.num ? `→ ${g.building} · Tầng ${g.floor}` : 'Buồng 3 số → Nhà cũ · 4 số → Nhà mới.';
+});
+let addPhoto = '', addPrio = false;
+$('#a-prio').onclick = e => { addPrio = !addPrio; e.target.classList.toggle('on', addPrio); };
+$('#a-photo').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  $('#a-photo-name').textContent = '⏳ Đang xử lý ảnh…';
+  try{ addPhoto = await compress(f); $('#a-photo-name').textContent = '✅ Đã đính kèm ảnh phiếu'; }
+  catch(_){ $('#a-photo-name').textContent = '⚠️ Không đọc được ảnh'; }
+};
+$('#a-save').onclick = () => {
+  const name = $('#a-name').value.trim(), room = $('#a-room').value.trim();
+  if(!name){ toast('Nhập họ tên bệnh nhân'); $('#a-name').focus(); return; }
+  if(!room){ toast('Nhập số buồng'); $('#a-room').focus(); return; }
+  const g = parseRoom(room);
+  P.push(norm({
+    name, room: /^\d+$/.test(room) ? 'Buồng '+room : room, room_number: g.num,
+    building: g.building, floor: g.floor, bed: $('#a-bed').value.trim(),
+    age: Number($('#a-age').value)||0, gender: $('#a-gender').value,
+    department: $('#a-dept').value.trim(), diagnosis: $('#a-diag').value.trim(),
+    reason: $('#a-reason').value.trim(),
+    request_doctor: $('#a-doctor').value.trim(), priority: addPrio, photo: addPhoto
+  }));
+  save();
+  ['#a-name','#a-room','#a-bed','#a-age','#a-dept','#a-diag','#a-reason','#a-doctor'].forEach(s => $(s).value = '');
+  $('#a-gender').value = ''; $('#a-photo-name').textContent = ''; addPhoto = '';
+  addPrio = false; $('#a-prio').classList.remove('on');
+  $('#a-hint').textContent = 'Buồng 3 số → Nhà cũ · 4 số → Nhà mới. Tầng lấy theo chữ số đầu.';
+  render(); toast('✅ Đã thêm ' + name);
+};
+
+/* Báo cáo & dữ liệu */
+$('#r-scope-done').onclick = () => { UI.reportAll = false; $('#r-scope-done').classList.add('on'); $('#r-scope-all').classList.remove('on'); renderReport(); };
+$('#r-scope-all').onclick  = () => { UI.reportAll = true;  $('#r-scope-all').classList.add('on');  $('#r-scope-done').classList.remove('on'); renderReport(); };
+$('#r-copy').onclick     = () => copy(reportText());
+$('#r-download').onclick = () => download(`hoi-chan-${new Date().toISOString().slice(0,10)}.txt`, reportText());
+$('#d-export').onclick   = () => download(`hoi-chan-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(P, null, 2), 'application/json');
+$('#d-import').onchange  = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const d = JSON.parse(fr.result);
+      const arr = Array.isArray(d) ? d : d.patients;
+      if(!Array.isArray(arr)) throw 0;
+      let add = 0;
+      arr.forEach(x => { if(!P.some(p => p.id === x.id)){ P.push(norm(x)); add++; } });
+      save(); render(); toast(`✅ Nhập ${add} bệnh nhân`);
+    }catch(_){ toast('⚠️ File JSON không hợp lệ'); }
+  };
+  fr.readAsText(f); e.target.value = '';
+};
+$('#d-sync').onclick = () => syncServer(true);
+$('#d-newday').onclick = () => {
+  if(!confirm('Bắt đầu buổi hội chẩn mới?\nMọi kết quả (trạng thái, kết luận, xử trí, sinh hiệu) sẽ bị xóa, danh sách BN được giữ lại.\nNên Xuất JSON trước.')) return;
+  P.forEach(p => Object.assign(p, {status:'pending', doneAt:null, bp:'', hr:'', spo2:'',
+    clinical:'', paraclinical:'', emr:'', conclusion:'', plan:'', note:'', priority:false}));
+  save(); render(); toast('🌅 Đã sẵn sàng cho buổi mới');
+};
+$('#d-clear').onclick = () => {
+  if(!confirm('XÓA TOÀN BỘ dữ liệu trên thiết bị này? Không thể hoàn tác.')) return;
+  localStorage.removeItem(KEY); P = []; save(); render(); toast('Đã xóa toàn bộ');
+};
+
+/* QR / mở trên điện thoại */
+$('#btn-qr').onclick = async () => {
+  if(!/^https?:$/.test(location.protocol)){
+    alert('Đang mở trực tiếp từ file nên chưa có địa chỉ để chia sẻ.\n\n'
+      + 'Hãy chạy server trên máy Mac (bấm đúp "Khởi động app.command"),\n'
+      + 'rồi mở app qua địa chỉ hiện trong cửa sổ Terminal.');
+    return;
+  }
+  let addr = location.host;                      // vd ten-may.local:8080
+  try{                                            // hỏi server tên .local (bền hơn IP)
+    const r = await fetch('/api/host', {cache:'no-store'});
+    if(r.ok){
+      const d = await r.json();
+      if(d.local) addr = d.local + ':' + (location.port || '80');
+    }
+  }catch(e){}
+
+  const msg = `ĐỊA CHỈ CHO ĐỒNG NGHIỆP\n\n    ${addr}\n\n`
+    + 'Cách dùng:\n'
+    + '1. Máy tính / điện thoại nối CÙNG mạng Wi-Fi với máy chạy server\n'
+    + '2. Gõ địa chỉ trên vào Safari hoặc Chrome\n'
+    + '3. iPhone: Chia sẻ → "Thêm vào MH chính" để có icon như app\n\n'
+    + 'Mỗi người có danh sách bệnh nhân riêng, không ai thấy của ai.\n\n'
+    + 'Bấm OK để sao chép địa chỉ.';
+  if(confirm(msg)) copy(addr);
+};
+
+/* Phím tắt trên máy tính */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ if($('#sheet').classList.contains('on')) closeSheet(); else if($('#walk').classList.contains('on')) closeWalk(); }
+  if(e.target.matches('input,textarea,select')) return;
+  if($('#walk').classList.contains('on')){
+    if(e.key === 'ArrowRight'){ UI.walkIdx++; renderWalk(); }
+    if(e.key === 'ArrowLeft'){ UI.walkIdx--; renderWalk(); }
+  }
+});
+
+/* ---------- Kiểm tra bộ nhớ có lưu được không ----------
+   Trên link công cộng hoặc chế độ duyệt web riêng tư, trình duyệt có thể
+   chặn lưu trữ. Phải báo rõ, nếu không bác sĩ mất kết quả cả buổi. */
+function checkStorage(){
+  try{
+    localStorage.setItem('__thu__', '1');
+    if(localStorage.getItem('__thu__') !== '1') throw 0;
+    localStorage.removeItem('__thu__');
+    return true;
+  }catch(e){ return false; }
+}
+if(!checkStorage()){
+  document.querySelector('main').insertAdjacentHTML('afterbegin',
+    `<div class="review-banner" style="background:var(--red-l);color:var(--red)">
+       ⚠️ <b>Trình duyệt này không cho lưu dữ liệu.</b> Kết quả sẽ mất khi đóng trang.
+       Hãy tắt chế độ duyệt web riêng tư, hoặc mở app bằng trình duyệt khác.
+     </div>`);
+}
+
+/* ---------- Khởi động ---------- */
+load(); render();
+// Chỉ hỏi server định kỳ khi thực sự có server; trên link công cộng thì thôi.
+syncServer(false).then(ok => {
+  if(ok) setInterval(() => {
+    if(document.visibilityState === 'visible') syncServer(false);
+  }, 20000);
+});
+</script>
+</body>
+</html>

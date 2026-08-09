@@ -1,0 +1,63 @@
+APP ĐI BUỒNG HỘI CHẨN — HƯỚNG DẪN
+=================================
+
+App giúp bác sĩ hội chẩn thuận tiện hơn:
+• Nhận ~20 phiếu mời qua Zalo → up ảnh vào app (đọc chữ trên máy)
+• Xếp lộ trình theo nhà · tầng · buồng — khỏi mở lại Zalo từng khoa
+• Form 5 mục + gợi ý sẵn — ghi kết quả nhanh tại giường
+• Dán bệnh án điện tử / tóm tắt AI bệnh viện → app tách lâm sàng & cận LS
+
+
+CHẠY LOCAL
+----------
+Cần Node.js 18+ (khuyên 20+).
+
+  npm install
+  npm run dev
+  → http://localhost:3000
+
+
+DEPLOY VERCEL
+-------------
+1. Đẩy repo lên GitHub (hoặc import thư mục này)
+2. Vào https://vercel.com → Add New Project → chọn repo
+3. Framework Preset: Next.js (tự nhận). Build: npm run build. Output mặc định.
+4. Deploy → nhận link https://….vercel.app
+5. Trên điện thoại: mở link bằng Safari/Chrome
+   • iPhone: Chia sẻ → Thêm vào MH chính (dùng như app)
+   • Android: menu trình duyệt → Cài đặt ứng dụng / Thêm vào màn hình chính
+
+Không cần biến môi trường. OCR chạy trên trình duyệt người dùng
+(lần đầu cần mạng để tải bộ đọc tiếng Việt ~ vài MB).
+
+
+CÁCH DÙNG BUỔI HỘI CHẨN
+-----------------------
+1. Tab Thêm BN → Chọn ảnh / thư viện (nhiều ảnh) hoặc Chụp phiếu
+   Máy tính: copy ảnh từ Zalo rồi Ctrl+V / ⌘V trong tab Thêm BN
+2. Kiểm tra BN có nhãn CẦN KIỂM TRA → xác nhận
+3. Tab Lộ trình / chế độ Đi buồng — đi theo nhà–tầng
+4. Mở từng BN → điền 5 mục (gợi ý + micro) hoặc dán EMR/AI tóm tắt
+5. Cuối buổi: Báo cáo → Sao chép / Xuất JSON
+
+
+LƯU Ý
+-----
+• Hiện mặc định: dữ liệu chỉ nằm trên từng máy/trình duyệt — không đồng bộ
+• Muốn lưu cloud / dùng chung danh sách giữa nhiều máy: xem file
+  HUONG-DAN-SUPABASE.txt (hướng dẫn tạo project, bảng, RLS, Vercel env)
+• Xuất JSON cuối ngày vẫn nên làm để lưu trữ dự phòng
+• Không dùng chế độ duyệt riêng tư
+• Ảnh phiếu được nén; nếu đầy bộ nhớ app tự bỏ ảnh, giữ thông tin chữ
+
+
+TUỲ BIẾN
+--------
+  src/lib/parseRoom.ts   — quy ước số buồng / nhà / tầng
+  src/lib/parseSlip.ts   — nhãn trên phiếu
+  src/lib/patient.ts     — gợi ý lý do / kết luận / đề xuất
+
+
+LEGACY
+------
+Bản HTML + server Mac cũ nằm trong thư mục legacy/ (không cần khi dùng Next.js).
